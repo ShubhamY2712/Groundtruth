@@ -101,6 +101,30 @@ export function searchFacts(q: string, limit = 4, boost = ""): Fact[] {
     .map((r) => r.f);
 }
 
+/** Words that add no topic of their own: "Tell me about Pune", "What does Maharashtra offer?" */
+const GENERIC = new Set("about tell overview info information details detail like know city cities state gcc gccs worth good option options consider offer offers give gives provide provides there here this that should would could get".split(" "));
+
+/** The question's own topic words, without city and state names or generic filler. */
+function topicWords(q: string): string[] {
+  let s = ` ${q.toLowerCase()} `;
+  [...Object.values(CITY_ALIASES), ...Object.values(STATE_ALIASES)].flat().forEach((a) => (s = s.split(a).join(" ")));
+  return [...new Set(tokens(s))].filter((w) => w.length > 2 && !GENERIC.has(w) && !/^\d+$/.test(w));
+}
+
+/** A fact that answers the question outright: at least two of its topic words, and the place it names. */
+function directFact(q: string, names: string[]): Fact | undefined {
+  const words = topicWords(q);
+  if (words.length < 2) return undefined;
+  return FACTS.map((f) => {
+    const hay = new Set(tokens(f.text + " " + f.tags));
+    return { f, hits: words.filter((w) => hay.has(w)).length };
+  })
+    .filter(({ f, hits }) => hits >= 2 && names.every((nm) => (f.text + " " + f.tags).toLowerCase().includes(nm)))
+    .sort((a, b) => b.hits - a.hits)[0]?.f;
+}
+
+const NO_DATA = "Groundtruth has no sourced data to answer that. It covers GCC counts, city pay and rent, state incentives, setup models, timelines and provider evidence.";
+
 function findCities(q: string): City[] {
   const s = ` ${q.toLowerCase()} `;
   return CITIES.filter((c) => CITY_ALIASES[c.id].some((a) => s.includes(a)));
@@ -156,8 +180,10 @@ export function answerQuestion(question: string, basePlan: Plan): Answer {
   const states = findStates(q);
   let intent = detectIntent(q);
   // "What does Maharashtra offer?" is about incentives; "Tell me about Pune" is about cost.
-  if (intent === "search" && states.length) intent = "incentives";
-  else if (intent === "search" && cities.length) intent = "cost";
+  // "What is attrition like in Pune?" names a topic we have no model for, so it stays a search.
+  const bare = topicWords(q).length === 0;
+  if (intent === "search" && bare && states.length) intent = "incentives";
+  else if (intent === "search" && bare && cities.length) intent = "cost";
   const all = calcAll({ ...plan, includeTier2: true, rank: "y3" });
   const byId = (id: string) => all.find((r) => r.city.id === id)!;
   const n = plan.n;
@@ -275,7 +301,15 @@ export function answerQuestion(question: string, basePlan: Plan): Answer {
       const verdict = saving > 0
         ? `On cost, likely yes: ${t2[0].city.name} comes out ${saving}% below ${bestMetro.city.name}, the cheapest metro, but tier-2 pay is an estimate and talent pools are unpublished, so validate with live offers. `
         : `On cost, not at this size: no tier-2 city beats ${bestMetro.city.name}. `;
-      answer = verdict + `Tier-2 options for ${n} engineers: ${t2.map((r) => `${r.city.name} ${money(r.y1)}`).join(", ")} in year one. No source publishes tier-2 pay medians, so pay is estimated at ${plan.payDiscount}% below the nearest metro. Incentives are richer here: Mysuru gets Karnataka's rent and EPF support and Nagpur gets Maharashtra's Zone II rates, both from 100 staff.`;
+      const confirmed = t2.filter((r) => r.incentives.items.some((i) => i.status === "applied") && r.incentives.y1 > 0);
+      const estimated = t2.filter((r) => r.incentives.y1 > 0 && !confirmed.includes(r));
+      const incentives = confirmed.length
+        ? `At ${n} engineers you qualify for state incentives in ${confirmed.map((r) => `${r.city.name} (${money(r.incentives.y1)} in year one)`).join(" and ")}.`
+        : `At ${n} engineers no tier-2 city has a confirmed state incentive for you: Mysuru (Karnataka rent and EPF support) and Nagpur (Maharashtra Zone II rates) both start at 100 staff.`;
+      const estimates = estimated.length
+        ? ` ${estimated.map((r) => `${r.city.name}'s ${money(r.incentives.y1)}`).join(" and ")} ${estimated.length > 1 ? "are estimates" : "is an estimate"}, because the eligibility thresholds were not in the sources checked.`
+        : "";
+      answer = verdict + `Tier-2 options for ${n} engineers: ${t2.map((r) => `${r.city.name} ${money(r.y1)}`).join(", ")} in year one. No source publishes tier-2 pay medians, so pay is estimated at ${plan.payDiscount}% below the nearest metro. ${incentives}${estimates}`;
       boost = "tier-2 tier2 emerging";
       break;
     }
@@ -285,8 +319,10 @@ export function answerQuestion(question: string, basePlan: Plan): Answer {
       boost = "talent pool";
       break;
     }
-    default:
-      break;
+    default: {
+      const direct = directFact(q, [...states, ...cities.map((c) => c.name)].map((x) => x.toLowerCase()));
+      return { intent, answer: direct ? direct.text : NO_DATA, facts: direct ? [direct] : [] };
+    }
   }
 
   // Weight the entities the question names so their facts rank first.
@@ -298,11 +334,7 @@ export function answerQuestion(question: string, basePlan: Plan): Answer {
   if (answer && asked && asked !== basePlan.n) {
     answer += ` (Worked out for the ${asked} engineers in your question; your plan is set to ${basePlan.n}.)`;
   }
-  if (!answer) {
-    answer = facts.length
-      ? `The closest sourced fact: ${facts[0].text}`
-      : "Groundtruth has no sourced data for that yet. It covers GCC counts, city pay and rent, state incentives, setup models, timelines and provider evidence.";
-  }
+  if (!answer) return { intent, answer: NO_DATA, facts: [] };
   return { intent, answer, facts };
 }
 

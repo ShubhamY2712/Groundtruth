@@ -29,11 +29,17 @@ export default function PlanPanel({ plan, update, goTab }: Props) {
           <div>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="text-[15px] font-semibold text-slate-900">Year-one net cost by city</h3>
-                <p className="text-xs text-slate-500">{view === "list" ? "Click a city for the breakdown, incentive eligibility and peers." : "Bubble size: known GCC count. Colour: year-one cost per engineer."}</p>
+                <h3 className="text-[15px] font-semibold text-slate-900">
+                  {view === "map" ? "Year-one cost per engineer, by city" : plan.rank === "pool" ? "Cities ranked by talent depth" : "Cities ranked by 3-year net cost"}
+                </h3>
+                <p className="text-xs text-slate-500">
+                  {view === "list"
+                    ? "Each row shows year-one net cost, with the 3-year total below it. Click a city for the breakdown, incentive eligibility and peers."
+                    : "Bubble size shows the known GCC count. Darker bubbles cost more per engineer in year one."}
+                </p>
               </div>
               <div className="flex items-center gap-4">
-                <Legend />
+                {view === "list" && <Legend />}
                 <div className="w-40">
                   <Segmented label="View" value={view} onChange={setView} options={[{ value: "list", label: "List" }, { value: "map", label: "Map" }]} />
                 </div>
