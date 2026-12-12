@@ -121,7 +121,7 @@ export default function IndiaMap({ rows, plan }: { rows: CityResult[]; plan: Pla
             ))}
           </div>
           <p className="mt-auto text-xs leading-relaxed text-slate-600">
-            Select a bubble or a city name to compare. Pay from Flexiple <SourceChip id="S2" />
+            Pay from Flexiple <SourceChip id="S2" />
             {selected.payEstimated ? "; tier-2 pay is estimated from the nearest metro." : "."}
           </p>
         </div>

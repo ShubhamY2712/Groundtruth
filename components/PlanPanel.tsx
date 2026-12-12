@@ -26,8 +26,8 @@ export default function PlanPanel({ plan, update, goTab }: Props) {
 
   return (
     <div>
-      <PanelHeader eyebrow="For first-time GCC teams · 10–500 people" title="Where should your first India centre go, and what will it really cost?">
-        Set your team size. Groundtruth ranks cities by fully-loaded cost, counts only the state incentives you qualify for, and links every number to its source.
+      <PanelHeader eyebrow="For first-time GCC teams · 10–500 people" title="Where to open your first India centre, and what it will cost">
+        Fully loaded cost by city, net of the state incentives your team qualifies for. Every figure links to its source.
       </PanelHeader>
 
       <AnswerCard plan={plan} rows={rows} onOpen={setOpenId} />
@@ -45,8 +45,8 @@ export default function PlanPanel({ plan, update, goTab }: Props) {
                 </h3>
                 <p className="text-[13px] text-slate-600">
                   {view === "map"
-                    ? "Bubble size shows the known GCC count. Darker bubbles cost more per engineer in year one."
-                    : `Net of the incentives you qualify for, for ${plan.n} engineers. Select a city for the breakdown.`}
+                    ? "Bubble size is the known GCC count. Darker means higher year-one cost per engineer."
+                    : `${plan.n} engineers, net of incentives you qualify for.`}
                 </p>
               </div>
               <div className="w-56">
@@ -117,7 +117,7 @@ function incentiveSummary(r: CityResult, plan: Plan): { status: IncentiveStatus;
     const at = Math.min(...unlocks);
     return { status: "ineligible", needs: at - plan.n, text: `State support starts at ${at} people` };
   }
-  return { status: "ineligible", needs: null, text: "No state incentive for this setup" };
+  return { status: "ineligible", needs: null, text: "No state incentive applies" };
 }
 
 function AnswerCard({ plan, rows, onOpen }: { plan: Plan; rows: CityResult[]; onOpen: (id: string) => void }) {
@@ -161,7 +161,7 @@ function AnswerCard({ plan, rows, onOpen }: { plan: Plan; rows: CityResult[]; on
                   <StatusPill status={inc.status} needs={inc.needs} />
                   <span className="text-[13px] text-slate-700">{inc.text}</span>
                 </span>
-                {r.payEstimated && <span className="text-xs text-warn">Pay is estimated from the nearest metro</span>}
+                {r.payEstimated && <span className="text-xs text-warn">Pay estimated</span>}
               </button>
             </li>
           );
@@ -169,7 +169,7 @@ function AnswerCard({ plan, rows, onOpen }: { plan: Plan; rows: CityResult[]; on
       </ol>
       <p className="mt-4 text-[13px] leading-relaxed text-slate-600">
         Assumes {sen} senior engineers, {plan.overhead}% employer on-costs, {plan.sqft} sq ft a seat and {plan.rentSrc === "kf" ? "Knight Frank" : "CRE Matrix"} rents
-        {plan.includeTier2 ? `, with tier-2 pay ${plan.payDiscount}% below the nearest metro` : ""}. Reaching operational readiness takes {readiness(plan.n).label} in any of these cities.
+        {plan.includeTier2 ? `, with tier-2 pay ${plan.payDiscount}% below the nearest metro` : ""}. Operational readiness: {readiness(plan.n).label} in each city.
       </p>
     </section>
   );
@@ -213,7 +213,7 @@ function Readout({ plan, rows }: { plan: Plan; rows: CityResult[] }) {
   const estimated = rows.filter((r) => r.incentives.items.some((i) => i.status === "estimate") && !applied.includes(r));
   const caveat = best.payEstimated
     ? `${best.city.name}'s pay is an estimate, ${plan.payDiscount}% below the nearest metro, because no source publishes tier-2 pay by role.`
-    : "Office rent sources disagree by up to 37% for the same quarter. Switch the rent source under Assumptions to see how much it moves.";
+    : "Office rent sources differ by up to 37% for the same quarter.";
   return (
     <Card className="p-5">
       <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600">Readout</h3>
@@ -481,7 +481,7 @@ function CityDetail({ r, plan }: { r: CityResult; plan: Plan }) {
             Sources disagree {rentGap > 15 && <ConflictChip>{rentGap}% apart</ConflictChip>}
           </h4>
           {otherName} puts office rent at <b className="font-semibold tabular">₹{r.rentAlt}/sq ft</b>, against the ₹{r.rent} used above{rentGap <= 15 ? ` (${rentGap}% apart)` : ""}. Using it would make the office line{" "}
-          <b className="font-semibold tabular">{money(altSpace)}</b>. This is shown apart because it is an alternative, not a cost to add. Switch the rent source under Assumptions to use it.
+          <b className="font-semibold tabular">{money(altSpace)}</b>. Shown as an alternative, not an added cost.
         </section>
       )}
 
@@ -515,7 +515,7 @@ function CityDetail({ r, plan }: { r: CityResult; plan: Plan }) {
               Peers: <span className="font-medium text-slate-800">{c.peers.join(", ")}</span> <SourceChip id={c.tier === 2 ? "S7" : "S10"} />
             </>
           ) : (
-            "No named peers in our sample yet."
+            "No named peers in the sample."
           )}
         </p>
         {r.payEstimated && <p className="text-[13px] leading-relaxed text-warn">Pay is estimated: nearest-metro median minus {plan.payDiscount}%. No source publishes tier-2 pay by role.</p>}
@@ -532,7 +532,7 @@ function Assumptions({ plan, update }: { plan: Plan; update: (p: Partial<Plan>) 
     <Card className="flex flex-col gap-5 p-5 lg:sticky lg:top-28">
       <div>
         <h3 className="text-base font-semibold text-slate-900">Assumptions</h3>
-        <p className="mt-0.5 text-[13px] text-slate-600">Dashed chips mark assumptions you can change.</p>
+        <p className="mt-0.5 text-[13px] text-slate-600">Dashed chips are assumptions, not sourced figures.</p>
       </div>
       <Slider
         id="senior"
@@ -604,7 +604,7 @@ function Assumptions({ plan, update }: { plan: Plan; update: (p: Partial<Plan>) 
         <input id="g2000" type="checkbox" checked={plan.g2000} onChange={(e) => update({ g2000: e.target.checked })} className="mt-0.5 size-4 accent-brand-900" />
         <span>
           <span className="font-medium">Parent is Forbes Global 2000 or Fortune 1000</span>
-          <span className="block text-xs text-slate-600">Unlocks Tamil Nadu&apos;s payroll subsidy at 200+ jobs</span>
+          <span className="block text-xs text-slate-600">Required for Tamil Nadu&apos;s payroll subsidy, with 200+ jobs</span>
         </span>
       </label>
     </Card>
@@ -625,7 +625,7 @@ function ModelCard({ n, goTab }: { n: number; goTab: (t: TabId) => void }) {
         <Row label="Notice periods to plan around" value="60–90 days" />
       </div>
       <button type="button" onClick={() => goTab("roadmap")} className="mt-1 self-start text-[13px] font-medium text-brand-600 underline-offset-2 hover:text-brand-700 hover:underline">
-        See the week-by-week roadmap and break-even →
+        Roadmap and break-even →
       </button>
     </Card>
   );
@@ -658,7 +658,7 @@ function MemoCard({ plan, rows }: { plan: Plan; rows: CityResult[] }) {
   return (
     <Card className="flex min-w-0 flex-col gap-3 p-5">
       <h3 className="text-base font-semibold text-slate-900">Board memo and share link</h3>
-      <p className="text-[13px] text-slate-600">A Markdown summary of this plan with sources, and a link that reopens this exact scenario.</p>
+      <p className="text-[13px] text-slate-600">Markdown summary with sources. The link reopens this scenario.</p>
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={() => copy(memo, "Memo copied")} className="rounded-lg bg-brand-900 px-3.5 py-2 text-[13px] font-medium text-on-brand shadow-sm hover:bg-brand-950">
           Copy memo
@@ -673,11 +673,14 @@ function MemoCard({ plan, rows }: { plan: Plan; rows: CityResult[] }) {
       <p className="h-4 text-xs font-medium text-ok" aria-live="polite">
         {msg}
       </p>
-      <div className="max-h-72 overflow-auto rounded-lg border border-slate-200 bg-slate-50 p-4">
-        <MemoPreview text={memo} />
-      </div>
       <details className="text-[13px] text-slate-600">
-        <summary className="cursor-pointer">Show the Markdown</summary>
+        <summary className="cursor-pointer">Preview</summary>
+        <div className="mt-2 max-h-72 overflow-auto rounded-lg border border-slate-200 bg-slate-50 p-4">
+          <MemoPreview text={memo} />
+        </div>
+      </details>
+      <details className="text-[13px] text-slate-600">
+        <summary className="cursor-pointer">Markdown</summary>
         <pre className="mt-2 max-h-64 overflow-auto rounded-lg bg-slate-50 p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-slate-700">{memo}</pre>
       </details>
     </Card>

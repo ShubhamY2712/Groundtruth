@@ -6,10 +6,10 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Groundtruth · India GCC planner",
   description:
-    "Plan a first Global Capability Centre in India on numbers you can trace: city costs, the state incentives you actually qualify for, setup roadmap, source conflicts and provider evidence.",
+    "Plan a first Global Capability Centre in India on numbers you can trace: city costs, the state incentives you qualify for, setup roadmap, source conflicts and provider evidence.",
   openGraph: {
     title: "Groundtruth · India GCC planner",
-    description: "City costs, real incentive eligibility, setup roadmap and sourced answers for first-time GCC teams.",
+    description: "City costs, incentive eligibility, setup roadmap and sourced answers for first-time GCC teams.",
     type: "website",
   },
 };
