@@ -26,6 +26,36 @@ describe("ask", () => {
     expect(answerQuestion("What is the weather in Goa?", DEFAULT_PLAN).answer).toMatch(/no sourced data/);
   });
 
+  it("says so when a question is off-topic, with no stray fact attached", () => {
+    for (const q of ["What about US visas?", "What is attrition like in Pune?"]) {
+      const a = answerQuestion(q, DEFAULT_PLAN);
+      expect(a.answer).toMatch(/no sourced data/);
+      expect(a.answer).not.toMatch(/closest/i);
+      expect(a.facts).toEqual([]);
+    }
+  });
+
+  it("still answers a bare city or state question", () => {
+    expect(answerQuestion("Tell me about Pune", DEFAULT_PLAN).intent).toBe("cost");
+    expect(answerQuestion("What does Maharashtra offer?", DEFAULT_PLAN).intent).toBe("incentives");
+    expect(answerQuestion("Is Bengaluru worth it in 2026?", DEFAULT_PLAN).intent).toBe("cost");
+  });
+
+  it("answers from a fact only when it matches the question outright", () => {
+    const a = answerQuestion("How fast are new GCCs being set up?", DEFAULT_PLAN);
+    expect(a.answer).toMatch(/110 new GCCs/);
+    expect(a.facts).toHaveLength(1);
+  });
+
+  it("only claims tier-2 incentives the team qualifies for", () => {
+    const small = answerQuestion("Is a tier-2 city worth it?", { ...DEFAULT_PLAN, n: 60 }).answer;
+    expect(small).not.toMatch(/richer/);
+    expect(small).toMatch(/no tier-2 city has a confirmed state incentive/);
+    expect(small).toMatch(/Ahmedabad's .* is an estimate/);
+    const big = answerQuestion("Is a tier-2 city worth it?", { ...DEFAULT_PLAN, n: 120 }).answer;
+    expect(big).toMatch(/you qualify for state incentives in .*Mysuru/);
+  });
+
   it("treats rent support as an incentive question", () => {
     expect(detectIntent("Do Bengaluru GCCs get rent support?")).toBe("incentives");
     expect(answerQuestion("Do Bengaluru GCCs get rent support?", DEFAULT_PLAN).answer).toContain("Beyond Bengaluru");

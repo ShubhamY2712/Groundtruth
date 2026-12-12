@@ -25,10 +25,12 @@ export default function AskPanel({ plan }: { plan: Plan }) {
     if (!text) return;
     const id = nextId.current++;
     const result = answerQuestion(text, plan);
-    const turn: Turn = { id, question: text, result, aiState: ai.enabled ? "loading" : "off" };
+    // With no sourced facts there is nothing for the AI to write from, so the honest "no data" answer stands.
+    const useAi = ai.enabled && result.facts.length > 0;
+    const turn: Turn = { id, question: text, result, aiState: useAi ? "loading" : "off" };
     setTurns((t) => [turn, ...t].slice(0, 6));
     setQ("");
-    if (!ai.enabled) return;
+    if (!useAi) return;
     try {
       const r = await fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question: text, plan }) });
       if (!r.ok) throw new Error(String(r.status));
