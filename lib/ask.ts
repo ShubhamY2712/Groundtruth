@@ -348,3 +348,14 @@ export const SUGGESTED_QUESTIONS = [
   "Who builds GCCs under BOT?",
   "Is a tier-2 city worth it?",
 ];
+
+/**
+ * Numbers in an AI-worded answer that appear in none of the given sources. The Ask route throws away any
+ * answer that returns some, so the model can reword the computed answer but never invent a figure.
+ * Citation tags like [F5] and small whole counts (0–10) are ignored; decimals like ₹3.9 Cr are always checked.
+ */
+export function ungroundedNumbers(text: string, sources: string[]): string[] {
+  const nums = (s: string) => (s.replace(/\[F\d+\]/g, "").match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((n) => n.replace(/,/g, ""));
+  const known = new Set(sources.flatMap(nums));
+  return nums(text).filter((n) => (n.includes(".") || Number(n) > 10) && !known.has(n));
+}

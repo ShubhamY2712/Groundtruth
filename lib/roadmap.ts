@@ -48,7 +48,9 @@ export function buildRoadmap(n: number): Roadmap {
 export const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** Month label for a week offset from a start month (0-based month index, full year). */
-export function monthAt(startMonth: number, startYear: number, week: number) {
+/** The month a given week falls in: "Feb 2027", or "Feb ’27" when space is tight. */
+export function monthAt(startMonth: number, startYear: number, week: number, short = false) {
   const m = startMonth + Math.floor(week / 4.345);
-  return `${MONTHS[m % 12]} ${String(startYear + Math.floor(m / 12)).slice(2)}`;
+  const year = String(startYear + Math.floor(m / 12));
+  return `${MONTHS[m % 12]} ${short ? `’${year.slice(2)}` : year}`;
 }

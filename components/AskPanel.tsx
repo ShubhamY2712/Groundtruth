@@ -5,7 +5,7 @@ import { answerQuestion, SUGGESTED_QUESTIONS, type Answer } from "@/lib/ask";
 import type { Plan } from "@/lib/calc";
 import { Card, SourceChips } from "./ui";
 
-type Turn = { id: number; question: string; result: Answer; ai?: { text: string; model: string } | null; aiState: "off" | "loading" | "done" | "error" };
+type Turn = { id: number; question: string; result: Answer; ai?: { text: string; model: string } | null; aiState: "off" | "loading" | "done" | "error"; aiError?: number };
 
 export default function AskPanel({ plan }: { plan: Plan }) {
   const [q, setQ] = useState("");
@@ -33,7 +33,11 @@ export default function AskPanel({ plan }: { plan: Plan }) {
     if (!useAi) return;
     try {
       const r = await fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question: text, plan }) });
-      if (!r.ok) throw new Error(String(r.status));
+      if (!r.ok) {
+        const status = r.status;
+        setTurns((t) => t.map((x) => (x.id === id ? { ...x, aiState: "error", aiError: status } : x)));
+        return;
+      }
       const j = (await r.json()) as { answer: string; model: string };
       setTurns((t) => t.map((x) => (x.id === id ? { ...x, ai: { text: j.answer, model: j.model }, aiState: "done" } : x)));
     } catch {
@@ -64,7 +68,7 @@ export default function AskPanel({ plan }: { plan: Plan }) {
           aria-label="Your question"
           className="min-w-0 flex-1 rounded-lg border border-input bg-white px-3.5 py-2.5 text-[15px] shadow-sm outline-none placeholder:text-slate-500 focus:border-brand-600"
         />
-        <button type="submit" className="rounded-lg bg-brand-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-brand-950">
+        <button type="submit" className="rounded-lg bg-brand-900 px-4 py-2.5 text-sm font-medium text-on-brand shadow-sm hover:bg-brand-950">
           Ask
         </button>
       </form>
@@ -98,7 +102,7 @@ export default function AskPanel({ plan }: { plan: Plan }) {
                     <p className="mt-1 leading-relaxed">{t.result.answer}</p>
                   </details>
                 )}
-                {t.aiState === "error" && <p className="mt-1 text-[13px] text-slate-600">AI wording isn&apos;t available right now, so this is the computed answer.</p>}
+                {t.aiState === "error" && <p className="mt-1 text-[13px] text-slate-600">{aiFallbackNote(t.aiError)}</p>}
               </div>
               {t.result.facts.length > 0 && (
                 <div>
@@ -121,4 +125,11 @@ export default function AskPanel({ plan }: { plan: Plan }) {
       </div>
     </div>
   );
+}
+
+/** Why the computed answer is showing instead of the AI-worded one. */
+function aiFallbackNote(status?: number) {
+  if (status === 429) return "Today\u2019s free AI limit is used up, so this is the computed answer.";
+  if (status === 422) return "The AI wording used a figure that isn\u2019t in the sources, so it was set aside. This is the computed answer.";
+  return "AI wording isn\u2019t available right now, so this is the computed answer.";
 }

@@ -137,12 +137,15 @@ export default function App() {
 
   return (
     <SourceNavContext.Provider value={goToSource}>
+      <a href="#main" className="sr-only rounded-lg bg-brand-900 px-3 py-2 text-sm font-medium text-on-brand focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50">
+        Skip to content
+      </a>
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/90 backdrop-blur">
         <div className="mx-auto max-w-7xl px-4 sm:px-6">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-3.5 pb-2">
             <div className="flex items-center gap-2.5">
               <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
-                <rect width="32" height="32" rx="8" fill="#1e3a8a" />
+                <rect width="32" height="32" rx="8" fill="var(--color-brand-900)" />
                 <path d="M16 7v13M9 20h14M16 20l-5.5 6M16 20l5.5 6" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" fill="none" />
               </svg>
               <span className="text-lg font-semibold tracking-tight">Groundtruth</span>
@@ -155,7 +158,7 @@ export default function App() {
                   <b className="font-medium text-slate-800 tabular">{stats.conflicts}</b> conflicts flagged
                 </button>
               </span>
-              <button type="button" onClick={() => setAskOpen(true)} aria-haspopup="dialog" className="inline-flex items-center gap-1.5 rounded-lg bg-brand-900 px-3 py-1.5 text-[13px] font-medium text-white shadow-sm hover:bg-brand-950">
+              <button type="button" onClick={() => setAskOpen(true)} aria-haspopup="dialog" className="inline-flex items-center gap-1.5 rounded-lg bg-brand-900 px-3 py-1.5 text-[13px] font-medium text-on-brand shadow-sm hover:bg-brand-950">
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path d="M3 3.5h10v7H7.5L4.5 13v-2.5H3z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
                 </svg>
@@ -173,12 +176,14 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6" id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
-        {tab === "plan" && <PlanPanel plan={plan} update={update} goTab={goTab} />}
-        {tab === "roadmap" && <RoadmapPanel plan={plan} update={update} />}
-        {tab === "incentives" && <IncentivesPanel plan={plan} update={update} />}
-        {tab === "sources" && <SourcesPanel flash={flash} />}
-        {tab === "providers" && <ProvidersPanel />}
+      <main className="mx-auto max-w-7xl scroll-mt-28 px-4 py-8 outline-none sm:px-6" id="main" tabIndex={-1}>
+        <div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
+          {tab === "plan" && <PlanPanel plan={plan} update={update} goTab={goTab} />}
+          {tab === "roadmap" && <RoadmapPanel plan={plan} update={update} />}
+          {tab === "incentives" && <IncentivesPanel plan={plan} update={update} />}
+          {tab === "sources" && <SourcesPanel flash={flash} />}
+          {tab === "providers" && <ProvidersPanel />}
+        </div>
       </main>
 
       <Drawer
@@ -197,8 +202,9 @@ export default function App() {
       <footer className="border-t border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs leading-relaxed text-slate-600 sm:px-6">
           <p>
-            Built by {SITE.author} for the Flexiple AI Product assignment. Compiled from public sources, Oct 2026. Pay medians and GCC counts from Flexiple&apos;s public GCC pages. Map boundary: Survey of India outline via the DataMeet community (CC BY 4.0).
+            Groundtruth is a project by {SITE.author}, compiled from public sources in October 2026. Pay medians and GCC counts come from Flexiple&apos;s public GCC pages. Map boundary: Survey of India outline via the DataMeet community (CC BY 4.0).
           </p>
+          <p>About: Groundtruth began as a take-home for Flexiple&apos;s AI Product internship and is now developed as an independent project.</p>
           <p>Incentive amounts are indicative, not legal or tax advice. Confirm eligibility with counsel before relying on them.</p>
         </div>
       </footer>

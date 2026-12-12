@@ -360,7 +360,7 @@ function CityBars({ rows, plan, change, onOpen }: { rows: CityResult[]; plan: Pl
                 </span>
                 <span className="text-right text-sm font-semibold text-slate-900 tabular">
                   {money(net(r, plan))}
-                  <span className="block text-xs font-normal text-slate-600">{p.inc > 0 ? `after −${money(p.inc)}` : plan.horizon === "y1" ? `3 yr ${money(r.y3)}` : `yr 1 ${money(r.y1)}`}</span>
+                  <span className="block text-xs font-normal text-slate-600">{p.inc > 0 ? `−${money(p.inc)} ${plan.horizon === "y1" ? "in yr 1" : "over 3 yrs"}` : plan.horizon === "y1" ? `3 yr ${money(r.y3)}` : `yr 1 ${money(r.y1)}`}</span>
                 </span>
                 <svg className="size-4 text-slate-600" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path d="M6 4l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -660,7 +660,7 @@ function MemoCard({ plan, rows }: { plan: Plan; rows: CityResult[] }) {
       <h3 className="text-base font-semibold text-slate-900">Board memo and share link</h3>
       <p className="text-[13px] text-slate-600">A Markdown summary of this plan with sources, and a link that reopens this exact scenario.</p>
       <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => copy(memo, "Memo copied")} className="rounded-lg bg-brand-900 px-3.5 py-2 text-[13px] font-medium text-white shadow-sm hover:bg-brand-950">
+        <button type="button" onClick={() => copy(memo, "Memo copied")} className="rounded-lg bg-brand-900 px-3.5 py-2 text-[13px] font-medium text-on-brand shadow-sm hover:bg-brand-950">
           Copy memo
         </button>
         <button type="button" onClick={download} className="rounded-lg border border-slate-300 px-3.5 py-2 text-[13px] font-medium text-slate-800 hover:bg-slate-50">
@@ -673,7 +673,52 @@ function MemoCard({ plan, rows }: { plan: Plan; rows: CityResult[] }) {
       <p className="h-4 text-xs font-medium text-ok" aria-live="polite">
         {msg}
       </p>
-      <pre className="max-h-64 overflow-auto rounded-lg bg-slate-50 p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-slate-700">{memo}</pre>
+      <div className="max-h-72 overflow-auto rounded-lg border border-slate-200 bg-slate-50 p-4">
+        <MemoPreview text={memo} />
+      </div>
+      <details className="text-[13px] text-slate-600">
+        <summary className="cursor-pointer">Show the Markdown</summary>
+        <pre className="mt-2 max-h-64 overflow-auto rounded-lg bg-slate-50 p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-slate-700">{memo}</pre>
+      </details>
     </Card>
   );
+}
+
+/** Renders the memo's own small Markdown subset (headings, bullets, one table) so readers see it as the board will. */
+function MemoPreview({ text }: { text: string }) {
+  const blocks: ReactNode[] = [];
+  const lines = text.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (line.startsWith("# ")) blocks.push(<h4 key={i} className="text-base font-semibold text-slate-900">{line.slice(2)}</h4>);
+    else if (line.startsWith("## ")) blocks.push(<h5 key={i} className="mt-2 text-[13px] font-semibold text-slate-900">{line.slice(3)}</h5>);
+    else if (line.startsWith("- ")) {
+      const items: string[] = [];
+      while (i < lines.length && lines[i].startsWith("- ")) items.push(lines[i++].slice(2));
+      i--;
+      blocks.push(
+        <ul key={i} className="list-disc space-y-0.5 pl-4">
+          {items.map((t) => <li key={t}>{t}</li>)}
+        </ul>,
+      );
+    } else if (line.startsWith("|")) {
+      const rows: string[][] = [];
+      while (i < lines.length && lines[i].startsWith("|")) rows.push(lines[i++].split("|").slice(1, -1).map((c) => c.trim()));
+      i--;
+      const [head, , ...body] = rows;
+      blocks.push(
+        <table key={i} className="w-full text-left tabular">
+          <thead>
+            <tr className="border-b border-slate-200 text-slate-600">{head.map((h) => <th key={h} scope="col" className="py-1 pr-2 font-medium">{h}</th>)}</tr>
+          </thead>
+          <tbody>
+            {body.map((r) => (
+              <tr key={r[1]} className="border-b border-slate-100">{r.map((c, j) => <td key={j} className="py-1 pr-2">{c}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>,
+      );
+    } else if (line.trim()) blocks.push(<p key={i}>{line}</p>);
+  }
+  return <div className="flex flex-col gap-2 text-xs leading-relaxed text-slate-700">{blocks}</div>;
 }
