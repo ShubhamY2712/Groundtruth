@@ -1,10 +1,22 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { CONFLICTS } from "@/lib/data/conflicts";
 import { sourceList, type SourceId } from "@/lib/data/sources";
 import { Card, PanelHeader, SourceChip } from "./ui";
 
 export default function SourcesPanel({ flash }: { flash: SourceId | null }) {
+  const [query, setQuery] = useState("");
+  const [onlyVendor, setOnlyVendor] = useState(false);
+  // A source chip elsewhere jumps here, so clear any search that would hide its row.
+  useEffect(() => {
+    if (flash) {
+      setQuery("");
+      setOnlyVendor(false);
+    }
+  }, [flash]);
+  const q = query.trim().toLowerCase();
+  const shown = sourceList.filter(([id, s]) => (!onlyVendor || s.vendor) && (!q || id.toLowerCase() === q || s.title.toLowerCase().includes(q)));
   return (
     <div>
       <PanelHeader eyebrow="The information asymmetry, measured" title="Even the basics change depending on who you ask">
@@ -28,7 +40,7 @@ export default function SourcesPanel({ flash }: { flash: SourceId | null }) {
                   {spread >= 1.95 ? `${spread.toFixed(1)}× spread` : `${Math.round((spread - 1) * 100)}% apart`}
                 </span>
               </div>
-              <div className="relative mx-2 mt-5 mb-3 h-4" aria-hidden="true">
+              <div className="relative mx-2 mt-5 h-4" aria-hidden="true">
                 <div className={`absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded ${big ? "bg-danger-soft" : "bg-slate-200"}`} />
                 {c.values.map((v, i) => (
                   <span
@@ -38,13 +50,17 @@ export default function SourcesPanel({ flash }: { flash: SourceId | null }) {
                   />
                 ))}
               </div>
+              <div className="mx-2 mt-1 mb-3 flex justify-between text-xs text-slate-600 tabular" aria-hidden="true">
+                <span>{c.values.find((v) => v.value === lo)?.display}</span>
+                <span>{c.values.find((v) => v.value === hi)?.display}</span>
+              </div>
               <ul className="flex flex-col gap-1.5 text-[13px]">
                 {c.values.map((v, i) => (
                   <li key={v.who} className="grid grid-cols-[76px_minmax(0,1fr)] gap-2">
                     <b className="font-medium text-slate-900 tabular">{v.display}</b>
                     <span className="text-slate-700">
                       {v.who} <SourceChip id={v.src} />
-                      {i === c.pick && <span className="ml-1.5 rounded bg-brand-50 px-1.5 py-0.5 text-xs font-medium text-brand-900">Used by default</span>}
+                      {i === c.pick && <span className="ml-1.5 rounded bg-brand-50 px-1.5 py-0.5 text-xs font-medium text-brand-700">Used by default</span>}
                     </span>
                   </li>
                 ))}
@@ -57,9 +73,27 @@ export default function SourcesPanel({ flash }: { flash: SourceId | null }) {
 
       <h3 className="mt-10 text-lg font-semibold tracking-tight text-slate-900">Source register</h3>
       <p className="mt-1 mb-4 text-[13px] text-slate-600">Every chip in Groundtruth links here. Sources with a commercial interest in the answer are marked.</p>
+      <div className="mb-3 flex flex-wrap items-center gap-3">
+        <input
+          type="search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Search by name or ID, e.g. Knight Frank or S12"
+          aria-label="Search the source register"
+          className="h-10 w-full max-w-sm rounded-lg border border-input bg-white px-3 text-sm text-slate-900 placeholder:text-slate-500"
+        />
+        <label className="flex items-center gap-2 text-[13px] text-slate-700">
+          <input type="checkbox" checked={onlyVendor} onChange={(e) => setOnlyVendor(e.target.checked)} className="size-4 accent-[var(--color-brand-900)]" />
+          Only sources with a commercial interest
+        </label>
+        <span className="text-xs text-slate-600 tabular" aria-live="polite">
+          {shown.length} of {sourceList.length} sources
+        </span>
+      </div>
       <Card className="p-2">
+        {shown.length === 0 && <p className="px-3 py-6 text-center text-sm text-slate-600">No source matches that search. Try a publisher name, such as Deloitte, or an ID like S7.</p>}
         <ul className="grid gap-x-8 md:grid-cols-2">
-          {sourceList.map(([id, s]) => (
+          {shown.map(([id, s]) => (
             <li key={id} id={`src-${id}`} className={`grid grid-cols-[44px_minmax(0,1fr)] gap-2 rounded-md border-b border-slate-100 px-3 py-2.5 text-[13px] transition-colors ${flash === id ? "bg-warn-soft" : ""}`}>
               <span className="pt-0.5 font-mono text-xs text-slate-600">{id}</span>
               <span>

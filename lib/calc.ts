@@ -313,12 +313,12 @@ export function readiness(n: number) {
   return { label: "9–12+ months", weeks: 48 };
 }
 
-export type BreakEvenVendor = { name: string; fee: number; breakEven: [number, number]; src: SourceId[]; color: string };
+export type BreakEvenVendor = { name: string; fee: number; breakEven: [number, number]; src: SourceId[]; color: string; ink: string };
 
 /** Each vendor's per-person fee and its own stated break-even. Fee × break-even = the entity running cost each vendor implies. */
 export const BREAK_EVEN_VENDORS: BreakEvenVendor[] = [
-  { name: "Flexiple managed employment", fee: 299, breakEven: [25, 25], src: ["S27", "S3"], color: "#1e3a8a" },
-  { name: "Wisemonk EOR", fee: 99, breakEven: [40, 50], src: ["S19"], color: "#F59E0B" },
+  { name: "Flexiple managed employment", fee: 299, breakEven: [25, 25], src: ["S27", "S3"], color: "var(--color-brand-900)", ink: "var(--color-brand-700)" },
+  { name: "Wisemonk EOR", fee: 99, breakEven: [40, 50], src: ["S19"], color: "var(--chart-vendor-2)", ink: "var(--chart-vendor-2-text)" },
 ];
 
 export function impliedOverhead(v: BreakEvenVendor): [number, number] {

@@ -1,26 +1,18 @@
 import { NextResponse } from "next/server";
-import { answerQuestion } from "@/lib/ask";
+import { answerQuestion, ungroundedNumbers } from "@/lib/ask";
 import { DEFAULT_PLAN, type Plan } from "@/lib/calc";
 import { FACTS } from "@/lib/data/facts";
 
 /**
- * Optional AI-written answers. Set ANTHROPIC_API_KEY or OPENAI_API_KEY in the environment to turn them on.
- * Without a key the app still works: the client shows the computed answer and the sourced facts.
+ * Optional AI-worded answers through Google's Gemini API, on its free tier.
+ * Set GEMINI_API_KEY in the environment to turn them on (GEMINI_MODEL picks the model).
+ * Without a key, or when the free daily limit runs out, Ask still works: the client keeps the computed answer and its sourced facts.
  */
-const anthropicKey = process.env.ANTHROPIC_API_KEY;
-const openaiKey = process.env.OPENAI_API_KEY;
-const anthropicModel = process.env.ANTHROPIC_MODEL ?? "claude-haiku-4-5";
-const openaiModel = process.env.OPENAI_MODEL ?? "gpt-4o-mini";
-
-function provider() {
-  if (anthropicKey) return { name: "anthropic" as const, model: anthropicModel };
-  if (openaiKey) return { name: "openai" as const, model: openaiModel };
-  return null;
-}
+const geminiKey = process.env.GEMINI_API_KEY;
+const geminiModel = process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
 
 export async function GET() {
-  const p = provider();
-  return NextResponse.json({ enabled: Boolean(p), model: p?.model ?? null });
+  return NextResponse.json({ enabled: Boolean(geminiKey), model: geminiKey ? geminiModel : null });
 }
 
 function clamp(v: unknown, min: number, max: number, def: number) {
@@ -45,9 +37,10 @@ function sanitizePlan(raw: unknown): Plan {
   };
 }
 
+const NO_DATA = "Groundtruth has no sourced data for that yet.";
+
 export async function POST(req: Request) {
-  const p = provider();
-  if (!p) return NextResponse.json({ error: "AI answers are not configured" }, { status: 501 });
+  if (!geminiKey) return NextResponse.json({ error: "AI answers are not configured" }, { status: 501 });
 
   let body: { question?: unknown; plan?: unknown };
   try {
@@ -60,13 +53,16 @@ export async function POST(req: Request) {
 
   const plan = sanitizePlan(body.plan);
   const computed = answerQuestion(question, plan);
-  const facts = FACTS.map((f) => `[${f.id}] ${f.text}`).join("\n");
-  const prompt = `You answer questions for a company planning its first Global Capability Centre (GCC) in India.
-Use ONLY the facts and the computed answer below. Do not use outside knowledge and do not estimate new numbers.
-Start with a direct one- or two-sentence answer, then add at most two short sentences of context. Cite facts inline like [F5].
-If the facts do not answer the question, reply exactly: "Groundtruth has no sourced data for that yet."
+  // With no sourced facts there is nothing to word, so the honest "no data" answer stands without a model call.
+  if (computed.facts.length === 0) return NextResponse.json({ error: "No sourced facts for this question" }, { status: 422 });
 
-The user's plan: ${plan.n} engineers, ${plan.senior}% senior.
+  const planLine = `${plan.n} engineers, ${plan.senior}% senior`;
+  const facts = FACTS.map((f) => `[${f.id}] ${f.text}`).join("\n");
+  const rules = `You answer questions for a company planning its first Global Capability Centre (GCC) in India.
+Use ONLY the facts and the computed answer you are given. Do not use outside knowledge and do not estimate or calculate new numbers.
+Start with a direct one- or two-sentence answer, then add at most two short sentences of context. Cite facts inline like [F5].
+If the facts do not answer the question, reply exactly: "${NO_DATA}"`;
+  const prompt = `The user's plan: ${planLine}.
 Computed answer from the planner (trust its numbers): ${computed.answer}
 
 FACTS:
@@ -75,28 +71,30 @@ ${facts}
 QUESTION: ${question}`;
 
   try {
-    let text = "";
-    if (p.name === "anthropic") {
-      const r = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-api-key": anthropicKey!, "anthropic-version": "2023-06-01" },
-        body: JSON.stringify({ model: p.model, max_tokens: 400, messages: [{ role: "user", content: prompt }] }),
-      });
-      if (!r.ok) throw new Error(`Anthropic ${r.status}`);
-      const j = (await r.json()) as { content?: { type: string; text?: string }[] };
-      text = (j.content ?? []).filter((c) => c.type === "text").map((c) => c.text ?? "").join("").trim();
-    } else {
-      const r = await fetch("https://api.openai.com/v1/chat/completions", {
-        method: "POST",
-        headers: { "content-type": "application/json", authorization: `Bearer ${openaiKey}` },
-        body: JSON.stringify({ model: p.model, max_tokens: 400, messages: [{ role: "user", content: prompt }] }),
-      });
-      if (!r.ok) throw new Error(`OpenAI ${r.status}`);
-      const j = (await r.json()) as { choices?: { message?: { content?: string } }[] };
-      text = j.choices?.[0]?.message?.content?.trim() ?? "";
-    }
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:generateContent`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-goog-api-key": geminiKey },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: rules }] },
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        generationConfig: { maxOutputTokens: 600 },
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+    // 429 means the free daily or per-minute limit is used up; the client falls back to the computed answer.
+    if (r.status === 429) return NextResponse.json({ error: "Free AI limit reached" }, { status: 429 });
+    if (!r.ok) throw new Error(`Gemini ${r.status}`);
+    const j = (await r.json()) as { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[] };
+    const text = (j.candidates?.[0]?.content?.parts ?? [])
+      .filter((p) => !p.thought)
+      .map((p) => p.text ?? "")
+      .join("")
+      .trim();
     if (!text) throw new Error("Empty answer");
-    return NextResponse.json({ answer: text, model: p.model });
+    // Guardrail: an answer with a figure that is in none of the sources is discarded rather than shown.
+    const stray = ungroundedNumbers(text, [computed.answer, facts, question, planLine]);
+    if (stray.length) return NextResponse.json({ error: "AI answer used figures outside the facts" }, { status: 422 });
+    return NextResponse.json({ answer: text, model: geminiModel });
   } catch (e) {
     console.error("ask route failed", e);
     return NextResponse.json({ error: "AI request failed" }, { status: 502 });

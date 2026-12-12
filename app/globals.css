@@ -24,6 +24,9 @@
   --color-neutral: #475569;
   --color-neutral-soft: #f1f5f9;
   --color-input: #64748b;
+  /* Text and icons on a brand-filled button or bar. */
+  --color-on-brand: #ffffff;
+  --color-on-ok: #ffffff;
 
   /* Data colours (IBM Carbon data-vis), kept apart from status and action colours. */
   --color-talent: #005d5d;
@@ -31,7 +34,18 @@
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
+  --page: #f8fafc;
+  /* Chart and map ink, so SVGs follow the theme. */
+  --chart-ink: #0f172a;
+  --chart-axis: #475569;
+  --chart-grid: #f1f5f9;
+  --chart-halo: #ffffff;
+  --chart-vendor-2: #d97706;
+  --chart-vendor-2-text: #b45309;
+  --map-land: #f1f5f9;
+  --map-land-stroke: #cbd5e1;
+  --map-bubble-stroke: #ffffff;
   /* Motion tokens, IBM Carbon "productive". */
   --motion-press: 70ms;
   --motion-pop: 110ms;
@@ -42,9 +56,62 @@
   --ease-exit: cubic-bezier(0.2, 0, 1, 0.9);
 }
 
+/* Dark theme follows the system setting. Surfaces and the slate scale flip; brand, status and data colours
+   lighten so every text pair stays at 4.5:1 or more and every chart mark at 3:1 or more on its surface. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0b1220;
+    --color-white: #111a2c;
+    --color-slate-50: #172136;
+    --color-slate-100: #1e293b;
+    --color-slate-200: #2a364b;
+    --color-slate-300: #3b4a63;
+    --color-slate-400: #64748b;
+    --color-slate-500: #8a99b0;
+    --color-slate-600: #a3b1c6;
+    --color-slate-700: #cbd5e1;
+    --color-slate-800: #e2e8f0;
+    --color-slate-900: #f1f5f9;
+    --color-slate-950: #f8fafc;
+
+    --color-brand-50: #172a54;
+    --color-brand-100: #1e3a8a;
+    --color-brand-200: #2948a8;
+    --color-brand-500: #60a5fa;
+    --color-brand-600: #7aa7ff;
+    --color-brand-700: #a5c4ff;
+    --color-brand-900: #2b5ce0;
+    --color-brand-950: #1d4ed8;
+
+    --color-ok: #4ade80;
+    --color-ok-soft: #0f2a1c;
+    --color-on-ok: #052e16;
+    --color-warn: #fbbf24;
+    --color-warn-soft: #2d2208;
+    --color-danger: #f87171;
+    --color-danger-soft: #34171a;
+    --color-neutral: #a3b1c6;
+    --color-neutral-soft: #1e293b;
+    --color-input: #7b8aa1;
+
+    --color-talent: #08bdba;
+    --color-office: #d2a106;
+
+    --chart-ink: #f1f5f9;
+    --chart-axis: #a3b1c6;
+    --chart-grid: #1e293b;
+    --chart-halo: #111a2c;
+    --chart-vendor-2: #fbbf24;
+    --chart-vendor-2-text: #fbbf24;
+    --map-land: #1e293b;
+    --map-land-stroke: #3b4a63;
+    --map-bubble-stroke: #8a99b0;
+  }
+}
+
 body {
-  background: #f8fafc;
-  color: #0f172a;
+  background: var(--page);
+  color: var(--color-slate-900);
   font-feature-settings: "cv11", "ss01";
 }
 

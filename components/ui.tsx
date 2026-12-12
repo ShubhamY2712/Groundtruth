@@ -270,7 +270,7 @@ export function Slider({
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="flex items-baseline justify-between gap-2 text-[13px] font-medium text-slate-700">
         {label}
-        <output htmlFor={id} className="text-[13px] font-semibold text-brand-900 tabular">
+        <output htmlFor={id} className="text-[13px] font-semibold text-brand-700 tabular">
           {display}
         </output>
       </label>
@@ -363,7 +363,7 @@ export function Drawer({ open, onClose, title, children, wide }: { open: boolean
 
   return (
     <div hidden={!open}>
-      <div className="anim-fade fixed inset-0 z-40 bg-slate-900/30" onClick={onClose} aria-hidden="true" />
+      <div className="anim-fade fixed inset-0 z-40 bg-black/35" onClick={onClose} aria-hidden="true" />
       <div
         ref={panel}
         role="dialog"

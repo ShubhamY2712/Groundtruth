@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { answerQuestion, detectIntent, findHeadcount } from "../ask";
+import { answerQuestion, detectIntent, findHeadcount, ungroundedNumbers } from "../ask";
 import { DEFAULT_PLAN } from "../calc";
 
 describe("ask", () => {
@@ -68,5 +68,12 @@ describe("ask", () => {
     const a = answerQuestion("How much would 200 engineers in Pune cost?", DEFAULT_PLAN);
     expect(a.answer).toContain("for 200 engineers");
     expect(a.answer).toContain("your plan is set to 60");
+  });
+
+  it("flags figures an AI answer did not get from the facts", () => {
+    const sources = ["Chennai costs ₹4.12 Cr in year one for 60 engineers.", "[F5] Pune rent is ₹95 per sq ft a month."];
+    expect(ungroundedNumbers("Chennai is cheapest at ₹4.12 Cr for 60 engineers [F5].", sources)).toEqual([]);
+    expect(ungroundedNumbers("Chennai is cheapest at ₹3.9 Cr, about 1,200 a seat.", sources)).toEqual(["3.9", "1200"]);
+    expect(ungroundedNumbers("It takes 3 to 6 months.", sources)).toEqual([]);
   });
 });

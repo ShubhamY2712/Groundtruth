@@ -5,7 +5,7 @@ import { GRADES, PROVIDERS, type Grade } from "@/lib/data/providers";
 import { Card, PanelHeader, SourceChip } from "./ui";
 
 const GRADE_STYLE: Record<Grade, string> = {
-  A: "bg-ok text-white",
+  A: "bg-ok text-on-ok",
   B: "bg-brand-100 text-brand-700",
   C: "bg-warn-soft text-warn",
   D: "bg-slate-100 text-slate-600 ring-1 ring-inset ring-slate-200",
@@ -53,7 +53,7 @@ export default function ProvidersPanel() {
             type="button"
             aria-pressed={c === cat}
             onClick={() => setCat(c)}
-            className={`rounded-full border px-3 py-1.5 text-[13px] font-medium transition ${c === cat ? "border-brand-900 bg-brand-50 text-brand-900" : "border-slate-300 bg-white text-slate-700 hover:border-slate-400"}`}
+            className={`rounded-full border px-3 py-1.5 text-[13px] font-medium transition ${c === cat ? "border-brand-900 bg-brand-50 text-brand-700" : "border-slate-300 bg-white text-slate-700 hover:border-slate-400"}`}
           >
             {c}
           </button>
@@ -65,7 +65,6 @@ export default function ProvidersPanel() {
           <Card key={p.name} className="p-5">
             <div className="flex items-center gap-2">
               <h3 className="text-base font-semibold text-slate-900">{p.name}</h3>
-              {p.self && <span className="rounded bg-brand-900 px-1.5 py-0.5 text-xs font-semibold text-white">This is us</span>}
             </div>
             <p className="mb-3 text-xs text-slate-600">{p.category}</p>
             <div className="flex flex-col gap-2.5">

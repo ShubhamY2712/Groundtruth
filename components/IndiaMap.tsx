@@ -35,8 +35,8 @@ export default function IndiaMap({ rows, plan }: { rows: CityResult[]; plan: Pla
   return (
     <Card className="grid gap-0 overflow-hidden md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
       <div className="relative bg-gradient-to-b from-slate-50 to-white p-3">
-        <svg viewBox={`0 0 ${INDIA_MAP.width} ${INDIA_MAP.height}`} className="mx-auto h-auto w-full max-w-[520px]" role="img" aria-label="Map of India with candidate GCC cities sized by known GCC count and coloured by cost per engineer">
-          <path d={INDIA_MAP.path} fill="#f1f5f9" stroke="#cbd5e1" strokeWidth={1} strokeLinejoin="round" />
+        <svg viewBox={`0 0 ${INDIA_MAP.width} ${INDIA_MAP.height}`} className="mx-auto h-auto w-full max-w-[520px]" aria-hidden="true">
+          <path d={INDIA_MAP.path} fill="var(--map-land)" stroke="var(--map-land-stroke)" strokeWidth={1} strokeLinejoin="round" />
           {[...rows]
             .sort((a, b) => radius(b) - radius(a))
             .map((r) => {
@@ -57,13 +57,13 @@ export default function IndiaMap({ rows, plan }: { rows: CityResult[]; plan: Pla
                     r={rad}
                     fill={color(r.perHead)}
                     fillOpacity={r.city.gccs ? 0.9 : 0.55}
-                    stroke={isSel ? "#0f172a" : "#ffffff"}
+                    stroke={isSel ? "var(--chart-ink)" : "var(--map-bubble-stroke)"}
                     strokeWidth={isSel ? 2.5 : 1.5}
                     strokeDasharray={r.city.gccs ? undefined : "3 2"}
                   />
-                  <text x={tx} y={ty} textAnchor={anchor} fontSize={12} fontWeight={isSel ? 700 : 600} fill="#0f172a" paintOrder="stroke" stroke="#ffffff" strokeWidth={3} strokeLinejoin="round">
+                  <text x={tx} y={ty} textAnchor={anchor} fontSize={12} fontWeight={isSel ? 700 : 600} fill="var(--chart-ink)" paintOrder="stroke" stroke="var(--chart-halo)" strokeWidth={3} strokeLinejoin="round">
                     {r.city.name}
-                    <tspan fontWeight={500} fill="#475569">{` ${money(r.perHead)}`}</tspan>
+                    <tspan fontWeight={500} fill="var(--chart-axis)">{` ${money(r.perHead)}`}</tspan>
                   </text>
                 </g>
               );
@@ -80,6 +80,22 @@ export default function IndiaMap({ rows, plan }: { rows: CityResult[]; plan: Pla
             <span>{money(max)} per engineer</span>
           </span>
           <span>Dashed: GCC count not published</span>
+        </div>
+        <div className="mx-auto mt-3 flex max-w-[520px] flex-wrap gap-1.5 px-1" role="group" aria-label="Choose a city, cheapest first">
+          {sorted.map((r) => {
+            const on = r.city.id === selected?.city.id;
+            return (
+              <button
+                key={r.city.id}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setSel(r.city.id)}
+                className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors duration-[var(--motion-press)] ${on ? "border-brand-900 bg-brand-50 text-brand-700" : "border-slate-300 bg-white text-slate-700 hover:border-brand-600"}`}
+              >
+                {r.city.name}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -105,7 +121,7 @@ export default function IndiaMap({ rows, plan }: { rows: CityResult[]; plan: Pla
             ))}
           </div>
           <p className="mt-auto text-xs leading-relaxed text-slate-600">
-            Click any bubble to compare. Pay from Flexiple <SourceChip id="S2" />
+            Select a bubble or a city name to compare. Pay from Flexiple <SourceChip id="S2" />
             {selected.payEstimated ? "; tier-2 pay is estimated from the nearest metro." : "."}
           </p>
         </div>
