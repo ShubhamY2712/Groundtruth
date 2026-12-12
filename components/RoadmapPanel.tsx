@@ -51,7 +51,7 @@ export default function RoadmapPanel({ plan, update }: { plan: Plan; update: (p:
             </select>
           </div>
           <div className="rounded-lg bg-brand-50 p-3.5">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-brand-700">Recommended model</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-brand-700">Recommended model</p>
             <p className="mt-1 text-sm font-semibold text-slate-900">{rm.model.title}</p>
             <p className="mt-1 text-xs leading-relaxed text-slate-600">
               {rm.model.why} <SourceChips ids={rm.model.src} />
@@ -61,7 +61,7 @@ export default function RoadmapPanel({ plan, update }: { plan: Plan; update: (p:
             {rm.milestones.map((m) => (
               <div key={m.label} className="flex justify-between border-b border-dashed border-slate-200 pb-1.5">
                 <span className="text-slate-600">{m.label}</span>
-                <span className="font-mono font-medium text-slate-900 tabular">
+                <span className="font-medium text-slate-900 tabular">
                   {monthAt(start.month, start.year, m.week)} · wk {m.week}
                 </span>
               </div>
@@ -75,9 +75,9 @@ export default function RoadmapPanel({ plan, update }: { plan: Plan; update: (p:
               <div className="min-w-[680px] p-5">
                 <div className="grid grid-cols-[200px_minmax(0,1fr)] gap-x-4">
                   <div />
-                  <div className="relative mb-2 h-5 text-[11px] text-slate-500">
+                  <div className="relative mb-2 h-5 text-xs text-slate-600">
                     {ticks.map((w) => (
-                      <span key={w} className="absolute -translate-x-1/2 font-mono tabular" style={{ left: `${(w / span) * 100}%` }}>
+                      <span key={w} className="absolute -translate-x-1/2 tabular" style={{ left: `${(w / span) * 100}%` }}>
                         {monthAt(start.month, start.year, w)}
                       </span>
                     ))}
@@ -88,7 +88,7 @@ export default function RoadmapPanel({ plan, update }: { plan: Plan; update: (p:
                   <div />
                   <div className="relative mt-1 h-10">
                     {rm.milestones.map((m) => (
-                      <span key={m.label} className="absolute top-0 flex -translate-x-1/2 flex-col items-center text-[11px] font-medium text-slate-700" style={{ left: `${(m.week / span) * 100}%` }}>
+                      <span key={m.label} className="absolute top-0 flex -translate-x-1/2 flex-col items-center text-xs font-medium text-slate-700" style={{ left: `${(m.week / span) * 100}%` }}>
                         <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
                           <path d="M5 0l5 5-5 5-5-5z" fill="#0f172a" />
                         </svg>
@@ -97,9 +97,9 @@ export default function RoadmapPanel({ plan, update }: { plan: Plan; update: (p:
                     ))}
                   </div>
                 </div>
-                <div className="mt-3 flex flex-wrap gap-4 text-xs text-slate-500">
+                <div className="mt-3 flex flex-wrap gap-4 text-xs text-slate-600">
                   <span className="flex items-center gap-1.5">
-                    <i className="inline-block h-2.5 w-5 rounded-sm bg-brand-600" /> Core phase
+                    <i className="inline-block h-2.5 w-5 rounded-sm bg-brand-900" /> Core phase
                   </span>
                   <span className="flex items-center gap-1.5">
                     <i className="inline-block h-2.5 w-5 rounded-sm bg-amber-400" /> Managed-employment bridge
@@ -120,27 +120,27 @@ export default function RoadmapPanel({ plan, update }: { plan: Plan; update: (p:
 
 function GanttRow({ row, span, ticks }: { row: ReturnType<typeof buildRoadmap>["rows"][number]; span: number; ticks: number[] }) {
   const style =
-    row.kind === "phase" ? "bg-brand-600 text-white" : row.kind === "bridge" ? "bg-amber-400 text-amber-950" : "border border-dashed border-slate-400 bg-slate-100 text-slate-600";
+    row.kind === "phase" ? "bg-brand-900 text-white" : row.kind === "bridge" ? "bg-amber-400 text-amber-950" : "border border-dashed border-slate-400 bg-slate-100 text-slate-600";
   return (
     <>
       <div className="flex flex-col justify-center border-t border-slate-100 py-2.5">
         <span className="text-[13px] font-medium text-slate-900">
           {row.label} <SourceChips ids={row.src} />
         </span>
-        <span className="text-[11.5px] leading-snug text-slate-500">{row.detail}</span>
+        <span className="text-xs leading-snug text-slate-600">{row.detail}</span>
       </div>
       <div className="relative border-t border-slate-100">
         {ticks.map((w) => (
           <span key={w} className="absolute top-0 bottom-0 w-px bg-slate-100" style={{ left: `${(w / span) * 100}%` }} />
         ))}
         <span
-          className={`absolute top-1/2 flex h-7 -translate-y-1/2 items-center overflow-hidden rounded-md px-2 font-mono text-[11px] font-medium whitespace-nowrap ${style}`}
+          className={`absolute top-1/2 flex h-7 -translate-y-1/2 items-center overflow-hidden rounded-md px-2 text-xs font-medium whitespace-nowrap tabular ${style}`}
           style={{ left: `${(row.start / span) * 100}%`, width: `${((row.end - row.start) / span) * 100}%` }}
         >
           {row.end - row.start >= 5 ? `wk ${row.start}–${row.end}` : ""}
         </span>
         {row.end - row.start < 5 && (
-          <span className="absolute top-1/2 -translate-y-1/2 pl-2 font-mono text-[11px] font-medium whitespace-nowrap text-slate-600" style={{ left: `${(row.end / span) * 100}%` }}>
+          <span className="absolute top-1/2 -translate-y-1/2 pl-2 text-xs font-medium whitespace-nowrap tabular text-slate-600" style={{ left: `${(row.end / span) * 100}%` }}>
             wk {row.start}–{row.end}
           </span>
         )}
@@ -173,8 +173,8 @@ function BreakEven({ n }: { n: number }) {
           </p>
         </div>
         <div className="rounded-lg bg-slate-50 px-3.5 py-2.5 text-[13px]">
-          <p className="text-slate-500">At {n} people, by Flexiple&apos;s numbers</p>
-          <p className="font-mono font-semibold text-slate-900 tabular">
+          <p className="text-slate-600">At {n} people, by Flexiple&apos;s numbers</p>
+          <p className="font-semibold text-slate-900 tabular">
             {usd(monthlyFee)} fees vs {usd(flexOver)} entity
           </p>
         </div>
@@ -184,20 +184,20 @@ function BreakEven({ n }: { n: number }) {
           {yTicks.map((t) => (
             <g key={t}>
               <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="#f1f5f9" />
-              <text x={pad.l - 8} y={y(t) + 4} textAnchor="end" fontSize={11} fill="#64748b">
+              <text x={pad.l - 8} y={y(t) + 4} textAnchor="end" fontSize={12} fill="#475569">
                 {t === 0 ? "$0" : `$${t / 1000}K`}
               </text>
             </g>
           ))}
           {xTicks.map((t) => (
-            <text key={t} x={x(t)} y={H - pad.b + 18} textAnchor="middle" fontSize={11} fill="#64748b">
+            <text key={t} x={x(t)} y={H - pad.b + 18} textAnchor="middle" fontSize={12} fill="#475569">
               {t}
             </text>
           ))}
-          <text x={(pad.l + W - pad.r) / 2} y={H - 4} textAnchor="middle" fontSize={11} fill="#64748b">
+          <text x={(pad.l + W - pad.r) / 2} y={H - 4} textAnchor="middle" fontSize={12} fill="#475569">
             Headcount
           </text>
-          <text x={pad.l - 8} y={12} textAnchor="end" fontSize={11} fill="#64748b">
+          <text x={pad.l - 8} y={12} textAnchor="end" fontSize={12} fill="#475569">
             per month
           </text>
           {BREAK_EVEN_VENDORS.map((v) => {
@@ -209,14 +209,14 @@ function BreakEven({ n }: { n: number }) {
                 <line x1={pad.l} x2={W - pad.r} y1={y(lo)} y2={y(lo)} stroke={v.color} strokeDasharray="5 4" strokeWidth={1.5} />
                 <line x1={x(0)} y1={y(0)} x2={x(endX)} y2={y(v.fee * endX)} stroke={v.color} strokeWidth={2.5} />
                 <circle cx={x(v.breakEven[0])} cy={y(lo)} r={5} fill="#fff" stroke={v.color} strokeWidth={2.5} />
-                <text x={x(v.breakEven[0]) - 8} y={y(lo) + (v.fee > 200 ? -10 : 18)} textAnchor="end" fontSize={11.5} fontWeight={600} fill={v.color === "#F59E0B" ? "#b45309" : v.color} paintOrder="stroke" stroke="#ffffff" strokeWidth={4} strokeLinejoin="round">
+                <text x={x(v.breakEven[0]) - 8} y={y(lo) + (v.fee > 200 ? -10 : 18)} textAnchor="end" fontSize={12} fontWeight={600} fill={v.color === "#F59E0B" ? "#b45309" : v.color} paintOrder="stroke" stroke="#ffffff" strokeWidth={4} strokeLinejoin="round">
                   {v.breakEven[0] === v.breakEven[1] ? `${v.breakEven[0]} people` : `${v.breakEven[0]}–${v.breakEven[1]} people`}
                 </text>
               </g>
             );
           })}
           <line x1={x(n)} x2={x(n)} y1={pad.t} y2={H - pad.b} stroke="#0f172a" strokeWidth={1.5} />
-          <text x={x(n) + 6} y={pad.t + 10} fontSize={11.5} fontWeight={600} fill="#0f172a">
+          <text x={x(n) + 6} y={pad.t + 10} fontSize={12} fontWeight={600} fill="#0f172a">
             You: {n}
           </text>
         </svg>
@@ -232,7 +232,7 @@ function BreakEven({ n }: { n: number }) {
           );
         })}
       </div>
-      <p className="mt-2 text-xs text-slate-500">Derived values, not published ones. The two vendors sell different services, which is partly why their break-evens differ.</p>
+      <p className="mt-2 text-xs text-slate-600">Derived values, not published ones. The two vendors sell different services, which is partly why their break-evens differ.</p>
     </Card>
   );
 }

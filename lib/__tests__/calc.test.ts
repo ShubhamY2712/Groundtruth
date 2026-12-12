@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calcAll, calcCity, DEFAULT_PLAN, recommendModel, BREAK_EVEN_VENDORS, impliedOverhead } from "../calc";
+import { calcAll, calcCity, DEFAULT_PLAN, recommendModel, BREAK_EVEN_VENDORS, impliedOverhead, unlockAt } from "../calc";
 import { cityById } from "../data/cities";
 
 const plan = { ...DEFAULT_PLAN };
@@ -76,5 +76,26 @@ describe("setup model", () => {
   it("derives each vendor's implied entity overhead from fee × break-even", () => {
     expect(impliedOverhead(BREAK_EVEN_VENDORS[0])).toEqual([7475, 7475]);
     expect(impliedOverhead(BREAK_EVEN_VENDORS[1])).toEqual([3960, 4950]);
+  });
+});
+
+describe("horizon and unlocks", () => {
+  it("ranks by year-one net cost when the horizon is year one", () => {
+    const rows = calcAll({ ...plan, horizon: "y1" });
+    const y1 = rows.map((r) => r.y1);
+    expect([...y1].sort((a, b) => a - b)).toEqual(y1);
+  });
+
+  it("finds the team size that unlocks Maharashtra's payroll subsidy", () => {
+    const pune = cityById("pun");
+    const label = calcCity(pune, { ...plan, n: 60 }).incentives.items[0].label;
+    expect(unlockAt(pune, { ...plan, n: 60 }, label)).toBe(100);
+  });
+
+  it("returns null when team size alone can't unlock an incentive", () => {
+    const che = cityById("che");
+    const label = calcCity(che, plan).incentives.items[0].label;
+    expect(unlockAt(che, plan, label)).toBeNull();
+    expect(unlockAt(che, { ...plan, g2000: true }, label)).toBe(200);
   });
 });

@@ -6,7 +6,7 @@ import { CONFLICTS } from "@/lib/data/conflicts";
 import { FACTS } from "@/lib/data/facts";
 import { sourceList, type SourceId } from "@/lib/data/sources";
 import { SITE } from "@/lib/site";
-import { SourceNavContext } from "./ui";
+import { Drawer, SourceNavContext } from "./ui";
 import PlanPanel from "./PlanPanel";
 import RoadmapPanel from "./RoadmapPanel";
 import IncentivesPanel from "./IncentivesPanel";
@@ -20,7 +20,6 @@ const TABS = [
   { id: "incentives", label: "State incentives" },
   { id: "sources", label: "Where sources disagree" },
   { id: "providers", label: "Providers" },
-  { id: "ask", label: "Ask" },
 ] as const;
 export type TabId = (typeof TABS)[number]["id"];
 
@@ -36,9 +35,10 @@ const PARAMS: [keyof Plan, string][] = [
   ["rentDiscount", "rd"],
   ["includeTier2", "t2"],
   ["rank", "rank"],
+  ["horizon", "h"],
 ];
 
-function readUrl(): { plan: Plan; tab: TabId } {
+function readUrl(): { plan: Plan; tab: TabId; ask: boolean } {
   const sp = new URLSearchParams(window.location.search);
   const plan: Plan = { ...DEFAULT_PLAN };
   for (const [key, p] of PARAMS) {
@@ -54,9 +54,11 @@ function readUrl(): { plan: Plan; tab: TabId } {
   plan.n = Math.min(500, Math.max(10, plan.n));
   if (plan.rentSrc !== "kf" && plan.rentSrc !== "alt") plan.rentSrc = "kf";
   if (plan.rank !== "y3" && plan.rank !== "pool") plan.rank = "y3";
+  if (plan.horizon !== "y1" && plan.horizon !== "y3") plan.horizon = "y3";
   const t = sp.get("tab");
   const tab = (TABS.find((x) => x.id === t)?.id ?? "plan") as TabId;
-  return { plan, tab };
+  // Ask used to be a tab; old ?tab=ask links now open the Ask drawer over the Plan.
+  return { plan, tab, ask: t === "ask" };
 }
 
 function urlFor(plan: Plan, tab: TabId): string {
@@ -84,6 +86,7 @@ export default function App() {
   const [tab, setTab] = useState<TabId>("plan");
   const [ready, setReady] = useState(false);
   const [flash, setFlash] = useState<SourceId | null>(null);
+  const [askOpen, setAskOpen] = useState(false);
   const current = useRef({ plan, tab });
   useEffect(() => {
     current.current = { plan, tab };
@@ -93,6 +96,7 @@ export default function App() {
     const s = readUrl();
     setPlan(s.plan);
     setTab(s.tab);
+    setAskOpen(s.ask);
     setReady(true);
     // Back and Forward move between tabs, and each tab comes back where you left it.
     window.history.scrollRestoration = "manual";
@@ -138,18 +142,26 @@ export default function App() {
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-3.5 pb-2">
             <div className="flex items-center gap-2.5">
               <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
-                <rect width="32" height="32" rx="8" fill="#4F46E5" />
+                <rect width="32" height="32" rx="8" fill="#1e3a8a" />
                 <path d="M16 7v13M9 20h14M16 20l-5.5 6M16 20l5.5 6" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" fill="none" />
               </svg>
               <span className="text-lg font-semibold tracking-tight">Groundtruth</span>
             </div>
-            <span className="hidden text-sm text-slate-500 md:inline">Plan an India GCC on numbers you can trace</span>
-            <div className="ml-auto flex items-center gap-4 text-xs text-slate-500">
-              <span className="hidden sm:inline">
-                Data as of <b className="font-medium text-slate-700">Oct 2026</b> · <b className="font-medium text-slate-700">{stats.sources}</b> sources ·{" "}
-                <b className="font-medium text-slate-700">{stats.conflicts}</b> conflicts flagged
+            <span className="hidden text-sm text-slate-600 md:inline">Plan an India GCC on numbers you can trace</span>
+            <div className="ml-auto flex items-center gap-3 text-xs text-slate-600">
+              <span className="hidden lg:inline">
+                Data as of <b className="font-medium text-slate-800">Oct 2026</b> · <b className="font-medium text-slate-800 tabular">{stats.sources}</b> sources ·{" "}
+                <button type="button" onClick={() => goTab("sources")} className="underline decoration-slate-300 underline-offset-2 hover:text-brand-700 hover:decoration-brand-600">
+                  <b className="font-medium text-slate-800 tabular">{stats.conflicts}</b> conflicts flagged
+                </button>
               </span>
-              <a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 font-medium text-slate-700 hover:border-slate-300 hover:bg-slate-50">
+              <button type="button" onClick={() => setAskOpen(true)} aria-haspopup="dialog" className="inline-flex items-center gap-1.5 rounded-lg bg-brand-900 px-3 py-1.5 text-[13px] font-medium text-white shadow-sm hover:bg-brand-950">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="M3 3.5h10v7H7.5L4.5 13v-2.5H3z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                </svg>
+                Ask
+              </button>
+              <a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-2.5 py-1.5 text-[13px] font-medium text-slate-700 hover:bg-slate-50">
                 <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
                   <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
                 </svg>
@@ -164,14 +176,26 @@ export default function App() {
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6" id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
         {tab === "plan" && <PlanPanel plan={plan} update={update} goTab={goTab} />}
         {tab === "roadmap" && <RoadmapPanel plan={plan} update={update} />}
-        {tab === "incentives" && <IncentivesPanel plan={plan} />}
+        {tab === "incentives" && <IncentivesPanel plan={plan} update={update} />}
         {tab === "sources" && <SourcesPanel flash={flash} />}
         {tab === "providers" && <ProvidersPanel />}
-        {tab === "ask" && <AskPanel plan={plan} />}
       </main>
 
+      <Drawer
+        open={askOpen}
+        onClose={() => setAskOpen(false)}
+        title={
+          <>
+            <p className="text-xs font-semibold text-brand-700">Answers from the sourced dataset</p>
+            <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-slate-900">Ask Groundtruth</h2>
+          </>
+        }
+      >
+        <AskPanel plan={plan} />
+      </Drawer>
+
       <footer className="border-t border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs leading-relaxed text-slate-500 sm:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-6 text-xs leading-relaxed text-slate-600 sm:px-6">
           <p>
             Built by {SITE.author} for the Flexiple AI Product assignment. Compiled from public sources, Oct 2026. Pay medians and GCC counts from Flexiple&apos;s public GCC pages. Map boundary: Survey of India outline via the DataMeet community (CC BY 4.0).
           </p>
@@ -220,7 +244,7 @@ function TabBar({ tab, goTab }: { tab: TabId; goTab: (id: TabId) => void }) {
             aria-selected={tab === t.id}
             aria-controls={`panel-${t.id}`}
             onClick={() => goTab(t.id)}
-            className={`whitespace-nowrap border-b-2 px-3 pt-2 pb-2.5 text-sm font-medium transition ${tab === t.id ? "border-brand-600 text-slate-900" : "border-transparent text-slate-500 hover:text-slate-800"}`}
+            className={`whitespace-nowrap border-b-2 px-3 pt-2 pb-2.5 text-sm font-medium transition ${tab === t.id ? "border-brand-900 text-slate-900" : "border-transparent text-slate-600 hover:text-slate-900"}`}
           >
             {t.label}
           </button>
@@ -228,7 +252,7 @@ function TabBar({ tab, goTab }: { tab: TabId; goTab: (id: TabId) => void }) {
       </nav>
       <span aria-hidden="true" className={`pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-white to-transparent transition-opacity ${edges.left ? "opacity-100" : "opacity-0"}`} />
       <span aria-hidden="true" className={`pointer-events-none absolute inset-y-0 right-0 flex w-10 items-center justify-end bg-gradient-to-l from-white via-white/80 to-transparent transition-opacity ${edges.right ? "opacity-100" : "opacity-0"}`}>
-        <svg className="size-3.5 text-slate-400" viewBox="0 0 16 16" fill="none">
+        <svg className="size-3.5 text-slate-600" viewBox="0 0 16 16" fill="none">
           <path d="M6 4l4 4-4 4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </span>

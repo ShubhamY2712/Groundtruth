@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { answerQuestion, SUGGESTED_QUESTIONS, type Answer } from "@/lib/ask";
 import type { Plan } from "@/lib/calc";
-import { Card, PanelHeader, SourceChips } from "./ui";
+import { Card, SourceChips } from "./ui";
 
 type Turn = { id: number; question: string; result: Answer; ai?: { text: string; model: string } | null; aiState: "off" | "loading" | "done" | "error" };
 
@@ -42,11 +42,11 @@ export default function AskPanel({ plan }: { plan: Plan }) {
   };
 
   return (
-    <div className="max-w-4xl">
-      <PanelHeader eyebrow="Answers from the sourced dataset" title="Ask Groundtruth">
-        Ask in plain English. You get a direct answer first, worked out from your plan ({plan.n} engineers, or the team size you name), followed by the sourced facts behind it. If the data isn&apos;t there, it says so instead of guessing.
-        {ai.enabled && ` AI answers are on (${ai.model}) and are limited to the same facts.`}
-      </PanelHeader>
+    <div className="flex flex-col gap-4 px-5 py-5">
+      <p className="text-[13px] leading-relaxed text-slate-600">
+        Answers are worked out from your plan ({plan.n} engineers, or the team size you name) and show the sourced facts behind them. If the data isn&apos;t there, it says so instead of guessing.
+        {ai.enabled && ` AI wording is on (${ai.model}) and uses only the same facts.`}
+      </p>
 
       <form
         onSubmit={(e) => {
@@ -57,56 +57,56 @@ export default function AskPanel({ plan }: { plan: Plan }) {
       >
         <input
           id="question"
+          data-autofocus
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="e.g. What incentives do we qualify for in Maharashtra?"
           aria-label="Your question"
-          className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-[15px] shadow-sm outline-none placeholder:text-slate-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100"
+          className="min-w-0 flex-1 rounded-lg border border-input bg-white px-3.5 py-2.5 text-[15px] shadow-sm outline-none placeholder:text-slate-500 focus:border-brand-600"
         />
-        <button type="submit" className="rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-brand-700">
+        <button type="submit" className="rounded-lg bg-brand-900 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-brand-950">
           Ask
         </button>
       </form>
 
-      <div className="mt-3 mb-6 flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2">
         {SUGGESTED_QUESTIONS.map((s) => (
-          <button key={s} type="button" onClick={() => ask(s)} className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[12.5px] text-slate-600 transition hover:border-brand-500 hover:text-brand-700">
+          <button key={s} type="button" onClick={() => ask(s)} className="rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-700 transition-colors duration-[var(--motion-press)] hover:border-brand-600 hover:text-brand-700">
             {s}
           </button>
         ))}
       </div>
 
-      {turns.length === 0 && (
-        <Card className="border-dashed p-6 text-center text-sm text-slate-500">Pick a suggested question or type your own. Answers use the plan you set on the Plan tab.</Card>
-      )}
+      {turns.length === 0 && <p className="rounded-lg border border-dashed border-slate-300 p-5 text-center text-sm text-slate-600">Pick a suggested question or type your own.</p>}
 
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-4" aria-live="polite">
         {turns.map((t) => (
-          <Card key={t.id} className="overflow-hidden">
-            <div className="border-b border-slate-100 bg-slate-50 px-5 py-3 text-sm font-medium text-slate-900">{t.question}</div>
-            <div className="flex flex-col gap-4 p-5">
+          <Card key={t.id} className="anim-fade overflow-hidden">
+            <div className="border-b border-slate-100 bg-slate-50 px-4 py-2.5 text-sm font-medium text-slate-900">{t.question}</div>
+            <div className="flex flex-col gap-4 p-4">
               <div>
-                <p className="mb-1.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-brand-700">
+                <p className="mb-1.5 flex flex-wrap items-center gap-2 text-xs font-semibold text-brand-700">
                   Answer
-                  {t.aiState === "done" && t.ai && <span className="rounded bg-brand-50 px-1.5 py-0.5 font-medium normal-case tracking-normal text-brand-700">written by {t.ai.model} from the facts below</span>}
-                  {t.aiState === "loading" && <span className="font-medium normal-case tracking-normal text-slate-400">AI is refining…</span>}
+                  <span className="rounded bg-slate-100 px-1.5 py-0.5 font-medium text-slate-700">
+                    {t.aiState === "done" && t.ai ? `Worded by ${t.ai.model} from the facts below` : t.aiState === "loading" ? "Computed · AI wording on the way" : "Computed from the sourced facts"}
+                  </span>
                 </p>
                 <p className="text-[15px] leading-relaxed whitespace-pre-line text-slate-800">{t.aiState === "done" && t.ai ? t.ai.text : t.result.answer}</p>
                 {t.aiState === "done" && t.ai && (
-                  <details className="mt-2 text-xs text-slate-500">
+                  <details className="mt-2 text-[13px] text-slate-600">
                     <summary className="cursor-pointer">Show the computed answer</summary>
                     <p className="mt-1 leading-relaxed">{t.result.answer}</p>
                   </details>
                 )}
-                {t.aiState === "error" && <p className="mt-1 text-xs text-slate-500">AI unavailable right now; this is the computed answer.</p>}
+                {t.aiState === "error" && <p className="mt-1 text-[13px] text-slate-600">AI wording isn&apos;t available right now, so this is the computed answer.</p>}
               </div>
               {t.result.facts.length > 0 && (
                 <div>
-                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">Sourced facts behind this answer</p>
+                  <p className="mb-2 text-xs font-semibold text-slate-600">Sourced facts behind this answer</p>
                   <ol className="flex flex-col gap-2">
                     {t.result.facts.map((f) => (
-                      <li key={f.id} className="grid grid-cols-[32px_minmax(0,1fr)] gap-2 rounded-lg border border-slate-100 bg-slate-50/70 px-3 py-2 text-[13px] leading-relaxed text-slate-700">
-                        <span className="font-mono text-[11px] text-slate-400">{f.id}</span>
+                      <li key={f.id} className="grid grid-cols-[36px_minmax(0,1fr)] gap-2 rounded-lg border border-slate-100 bg-slate-50/70 px-3 py-2 text-[13px] leading-relaxed text-slate-700">
+                        <span className="font-mono text-xs text-slate-600">{f.id}</span>
                         <span>
                           {f.text} <SourceChips ids={f.src} />
                         </span>

@@ -24,7 +24,10 @@ export type Plan = {
   /** Tier-2 rent discount vs the reference metro, percent. Assumption (source says 35–50%). */
   rentDiscount: number;
   includeTier2: boolean;
+  /** "y3" ranks by net cost over the chosen horizon (the value is kept for old share links); "pool" ranks by talent depth. */
   rank: "y3" | "pool";
+  /** Which net cost the Plan shows and ranks by: year one or three years. */
+  horizon: "y1" | "y3";
 };
 
 export const DEFAULT_PLAN: Plan = {
@@ -38,6 +41,7 @@ export const DEFAULT_PLAN: Plan = {
   rentDiscount: 40,
   includeTier2: true,
   rank: "y3",
+  horizon: "y3",
 };
 
 export type IncentiveStatus = "applied" | "estimate" | "ineligible" | "elsewhere" | "notmodeled" | "draft" | "unverified";
@@ -271,7 +275,20 @@ export function calcCity(city: City, plan: Plan): CityResult {
 
 export function calcAll(plan: Plan): CityResult[] {
   const rows = CITIES.filter((c) => plan.includeTier2 || c.tier === 1).map((c) => calcCity(c, plan));
-  return rows.sort((a, b) => (plan.rank === "pool" ? (b.city.pool ?? 0) - (a.city.pool ?? 0) : a.y3 - b.y3));
+  const net = (r: CityResult) => (plan.horizon === "y1" ? r.y1 : r.y3);
+  return rows.sort((a, b) => (plan.rank === "pool" ? (b.city.pool ?? 0) - (a.city.pool ?? 0) : net(a) - net(b)));
+}
+
+/**
+ * The smallest team (in the planner's steps of 5, up to 500) at which an incentive this city
+ * doesn't give today would count, with every other setting unchanged. Null when team size alone never unlocks it.
+ */
+export function unlockAt(city: City, plan: Plan, label: string): number | null {
+  for (let n = Math.ceil((plan.n + 1) / 5) * 5; n <= 500; n += 5) {
+    const item = calcCity(city, { ...plan, n }).incentives.items.find((i) => i.label === label);
+    if (item && COUNTED.includes(item.status)) return n;
+  }
+  return null;
 }
 
 function round1(v: number) {
@@ -300,7 +317,7 @@ export type BreakEvenVendor = { name: string; fee: number; breakEven: [number, n
 
 /** Each vendor's per-person fee and its own stated break-even. Fee × break-even = the entity running cost each vendor implies. */
 export const BREAK_EVEN_VENDORS: BreakEvenVendor[] = [
-  { name: "Flexiple managed employment", fee: 299, breakEven: [25, 25], src: ["S27", "S3"], color: "#4F46E5" },
+  { name: "Flexiple managed employment", fee: 299, breakEven: [25, 25], src: ["S27", "S3"], color: "#1e3a8a" },
   { name: "Wisemonk EOR", fee: 99, breakEven: [40, 50], src: ["S19"], color: "#F59E0B" },
 ];
 

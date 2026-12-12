@@ -184,7 +184,7 @@ export function answerQuestion(question: string, basePlan: Plan): Answer {
   const bare = topicWords(q).length === 0;
   if (intent === "search" && bare && states.length) intent = "incentives";
   else if (intent === "search" && bare && cities.length) intent = "cost";
-  const all = calcAll({ ...plan, includeTier2: true, rank: "y3" });
+  const all = calcAll({ ...plan, includeTier2: true, rank: "y3", horizon: "y3" });
   const byId = (id: string) => all.find((r) => r.city.id === id)!;
   const n = plan.n;
   let answer = "";

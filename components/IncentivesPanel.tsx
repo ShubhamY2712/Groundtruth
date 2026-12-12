@@ -1,21 +1,30 @@
 "use client";
 
 import { useMemo } from "react";
-import { calcAll, type IncentiveStatus, type Plan } from "@/lib/calc";
+import { calcAll, unlockAt, type CityResult, type IncentiveStatus, type Plan } from "@/lib/calc";
 import { STATES, STATUS_TEXT, type PolicyStatus } from "@/lib/data/states";
 import { money } from "@/lib/format";
-import { Card, PanelHeader, SourceChips, StatusPill } from "./ui";
+import { Card, PanelHeader, SourceChips, StatusPill, TeamSize } from "./ui";
 
 const POLICY_STYLE: Record<PolicyStatus, string> = {
-  notified: "bg-emerald-50 text-emerald-700 ring-emerald-200",
-  partial: "bg-amber-50 text-amber-700 ring-amber-200",
-  thin: "bg-rose-50 text-rose-700 ring-rose-200",
-  draft: "bg-slate-100 text-slate-600 ring-slate-200",
+  notified: "bg-ok-soft text-ok ring-ok/30",
+  partial: "bg-warn-soft text-warn ring-warn/30",
+  thin: "bg-neutral-soft text-neutral ring-slate-300",
+  draft: "bg-neutral-soft text-neutral ring-slate-300",
 };
 
 const RANK: IncentiveStatus[] = ["applied", "estimate", "ineligible", "unverified", "draft", "elsewhere", "notmodeled"];
 
-export default function IncentivesPanel({ plan }: { plan: Plan }) {
+/** The smallest team size at which one of this city's incentives starts to count, if a bigger team would unlock one. */
+function nextUnlock(r: CityResult, plan: Plan): number | null {
+  const at = r.incentives.items
+    .filter((i) => i.status === "ineligible")
+    .map((i) => unlockAt(r.city, plan, i.label))
+    .filter((n): n is number => n !== null);
+  return at.length ? Math.min(...at) : null;
+}
+
+export default function IncentivesPanel({ plan, update }: { plan: Plan; update: (p: Partial<Plan>) => void }) {
   const rows = useMemo(() => calcAll({ ...plan, includeTier2: true, rank: "y3" }).sort((a, b) => b.incentives.y1 - a.incentives.y1), [plan]);
   return (
     <div>
@@ -24,18 +33,21 @@ export default function IncentivesPanel({ plan }: { plan: Plan }) {
       </PanelHeader>
 
       <Card className="mb-6 overflow-hidden">
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-100 px-5 py-4">
-          <h3 className="text-[15px] font-semibold text-slate-900">What you qualify for at {plan.n} engineers</h3>
-          <p className="text-xs text-slate-500">Change the team size on the Plan tab</p>
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-100 px-5 py-4">
+          <h3 className="text-base font-semibold text-slate-900">What you qualify for at {plan.n} engineers</h3>
+          <div className="w-full sm:w-80">
+            <TeamSize id="team-size-incentives" value={plan.n} onChange={(v) => update({ n: v })} />
+          </div>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left text-[13px]">
-            <thead className="bg-slate-50 text-xs text-slate-500">
+          <table className="w-full min-w-[720px] text-left text-[13px]">
+            <thead className="bg-slate-50 text-xs text-slate-600">
               <tr>
-                <th className="px-5 py-2.5 font-medium">City</th>
-                <th className="px-3 py-2.5 font-medium">Best status</th>
-                <th className="px-3 py-2.5 font-medium">Main reason</th>
-                <th className="px-5 py-2.5 text-right font-medium">Year one</th>
+                <th scope="col" className="px-5 py-2.5 font-medium">City</th>
+                <th scope="col" className="px-3 py-2.5 font-medium">Best status</th>
+                <th scope="col" className="px-3 py-2.5 font-medium">Main reason</th>
+                <th scope="col" className="px-3 py-2.5 font-medium">Unlocks at</th>
+                <th scope="col" className="px-5 py-2.5 text-right font-medium">Year one</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -47,15 +59,17 @@ export default function IncentivesPanel({ plan }: { plan: Plan }) {
                   counted.length > 1
                     ? `${counted.map((i) => `${i.label.split(/[:,]/)[0].trim()} ${money(i.y1)}`).join(" + ")}.${best?.status === "estimate" ? " Estimates: eligibility thresholds were not in the sources checked." : ""}`
                     : best?.note;
+                const at = counted.length ? null : nextUnlock(r, plan);
                 return (
                   <tr key={r.city.id}>
-                    <td className="px-5 py-3 font-medium text-slate-900">
+                    <th scope="row" className="px-5 py-3 font-medium text-slate-900">
                       {r.city.name}
-                      <span className="block text-xs font-normal text-slate-500">{r.city.state}</span>
-                    </td>
-                    <td className="px-3 py-3">{best && <StatusPill status={best.status} />}</td>
-                    <td className="max-w-md px-3 py-3 text-slate-600">{reason}</td>
-                    <td className="px-5 py-3 text-right font-mono font-medium text-slate-900 tabular">{money(r.incentives.y1)}</td>
+                      <span className="block text-xs font-normal text-slate-600">{r.city.state}</span>
+                    </th>
+                    <td className="px-3 py-3">{best && <StatusPill status={best.status} needs={best.status === "ineligible" && at ? at - plan.n : null} />}</td>
+                    <td className="max-w-md px-3 py-3 text-slate-700">{reason}</td>
+                    <td className="px-3 py-3 whitespace-nowrap text-slate-800 tabular">{counted.length ? "Counted now" : at ? `${at} people` : "—"}</td>
+                    <td className="px-5 py-3 text-right font-medium text-slate-900 tabular">{money(r.incentives.y1)}</td>
                   </tr>
                 );
               })}
@@ -67,7 +81,7 @@ export default function IncentivesPanel({ plan }: { plan: Plan }) {
       <div className="mb-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-600">
         {(Object.keys(STATUS_TEXT) as PolicyStatus[]).map((k) => (
           <span key={k} className="flex items-center gap-2">
-            <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset ${POLICY_STYLE[k]}`}>{k === "thin" ? "terms unverified" : k}</span>
+            <span className={`rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${POLICY_STYLE[k]}`}>{k === "thin" ? "terms unverified" : k}</span>
             {STATUS_TEXT[k]}
           </span>
         ))}
@@ -79,25 +93,25 @@ export default function IncentivesPanel({ plan }: { plan: Plan }) {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-base font-semibold text-slate-900">{s.name}</h3>
-                <p className="text-xs text-slate-500">{s.cities}</p>
+                <p className="text-xs text-slate-600">{s.cities}</p>
               </div>
-              <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset ${POLICY_STYLE[s.status]}`}>{s.statusLabel}</span>
+              <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${POLICY_STYLE[s.status]}`}>{s.statusLabel}</span>
             </div>
             {s.targets.length > 0 && (
-              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
                 {s.targets.map(([v, l]) => (
                   <span key={l}>
-                    <b className="font-mono font-semibold text-slate-800">{v}</b> {l}
+                    <b className="font-semibold text-slate-800 tabular">{v}</b> {l}
                   </span>
                 ))}
               </div>
             )}
-            <ul className="flex list-disc flex-col gap-1 pl-4 text-[13px] text-slate-700 marker:text-slate-300">
+            <ul className="flex list-disc flex-col gap-1 pl-4 text-[13px] text-slate-700 marker:text-slate-400">
               {s.items.map((i) => (
                 <li key={i}>{i}</li>
               ))}
             </ul>
-            <p className="mt-auto rounded-lg bg-slate-50 p-3 text-[12.5px] leading-relaxed text-slate-600">
+            <p className="mt-auto rounded-lg bg-slate-50 p-3 text-[13px] leading-relaxed text-slate-700">
               <b className="font-semibold text-slate-900">Catch: </b>
               {s.catch} <SourceChips ids={s.src} />
             </p>

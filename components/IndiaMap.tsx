@@ -21,7 +21,7 @@ const LABEL: Record<string, "left" | "right" | "top"> = {
   idr: "right",
 };
 
-const SCALE = ["#c7d2fe", "#a5b4fc", "#818cf8", "#6366f1", "#4338ca"];
+const SCALE = ["#e8daff", "#be95ff", "#8a3ffc", "#6929c4", "#491d8b"];
 
 export default function IndiaMap({ rows, plan }: { rows: CityResult[]; plan: Plan }) {
   const sorted = [...rows].sort((a, b) => a.perHead - b.perHead);
@@ -36,7 +36,7 @@ export default function IndiaMap({ rows, plan }: { rows: CityResult[]; plan: Pla
     <Card className="grid gap-0 overflow-hidden md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
       <div className="relative bg-gradient-to-b from-slate-50 to-white p-3">
         <svg viewBox={`0 0 ${INDIA_MAP.width} ${INDIA_MAP.height}`} className="mx-auto h-auto w-full max-w-[520px]" role="img" aria-label="Map of India with candidate GCC cities sized by known GCC count and coloured by cost per engineer">
-          <path d={INDIA_MAP.path} fill="#eef2ff" stroke="#c7d2fe" strokeWidth={1} strokeLinejoin="round" />
+          <path d={INDIA_MAP.path} fill="#f1f5f9" stroke="#cbd5e1" strokeWidth={1} strokeLinejoin="round" />
           {[...rows]
             .sort((a, b) => radius(b) - radius(a))
             .map((r) => {
@@ -69,7 +69,7 @@ export default function IndiaMap({ rows, plan }: { rows: CityResult[]; plan: Pla
               );
             })}
         </svg>
-        <div className="mx-auto mt-1 flex max-w-[520px] flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-slate-500">
+        <div className="mx-auto mt-1 flex max-w-[520px] flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-600">
           <span className="flex items-center gap-2">
             <span>{money(min)}</span>
             <span className="flex h-2 w-24 overflow-hidden rounded">
@@ -86,7 +86,7 @@ export default function IndiaMap({ rows, plan }: { rows: CityResult[]; plan: Pla
       {selected && (
         <div className="flex flex-col gap-3 border-t border-slate-100 p-5 md:border-t-0 md:border-l">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">{selected.city.tier === 2 ? "Tier-2 city" : "Metro"} · {selected.city.state}</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-600">{selected.city.tier === 2 ? "Tier-2 city" : "Metro"} · {selected.city.state}</p>
             <h4 className="mt-1 text-xl font-semibold tracking-tight text-slate-900">{selected.city.name}</h4>
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -96,7 +96,7 @@ export default function IndiaMap({ rows, plan }: { rows: CityResult[]; plan: Pla
             <Stat label="GCCs here" value={selected.city.gccs?.label ?? "n/a"} />
           </div>
           <div className="flex flex-col gap-2">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Incentives at {plan.n} engineers</p>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-600">Incentives at {plan.n} engineers</p>
             {selected.incentives.items.slice(0, 3).map((it) => (
               <div key={it.label} className="flex items-start gap-2 text-[13px] leading-snug text-slate-700">
                 <StatusPill status={it.status} />
@@ -104,7 +104,7 @@ export default function IndiaMap({ rows, plan }: { rows: CityResult[]; plan: Pla
               </div>
             ))}
           </div>
-          <p className="mt-auto text-xs leading-relaxed text-slate-500">
+          <p className="mt-auto text-xs leading-relaxed text-slate-600">
             Click any bubble to compare. Pay from Flexiple <SourceChip id="S2" />
             {selected.payEstimated ? "; tier-2 pay is estimated from the nearest metro." : "."}
           </p>
@@ -117,8 +117,8 @@ export default function IndiaMap({ rows, plan }: { rows: CityResult[]; plan: Pla
 function Stat({ label, value, est }: { label: string; value: string; est?: boolean }) {
   return (
     <div className="rounded-lg bg-slate-50 px-3 py-2.5">
-      <p className="text-[11px] text-slate-500">{label}</p>
-      <p className="mt-0.5 font-mono text-[15px] font-semibold text-slate-900 tabular">
+      <p className="text-xs text-slate-600">{label}</p>
+      <p className="mt-0.5 text-[15px] font-semibold text-slate-900 tabular">
         {value}
         {est && <EstimateChip />}
       </p>
