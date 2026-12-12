@@ -3,17 +3,43 @@
 @theme {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-200: #c7d2fe;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca;
-  --color-brand-900: #312e81;
+
+  /* Institutional navy. 900 is the brand (logo, primary buttons, active tab); 600 is actions, links and focus. */
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-200: #bfdbfe;
+  --color-brand-500: #2563eb;
+  --color-brand-600: #1d4ed8;
+  --color-brand-700: #1e40af;
+  --color-brand-900: #1e3a8a;
+  --color-brand-950: #172554;
+
+  /* One colour per meaning. Every status also has a word and a shape, so colour is never the only cue. */
+  --color-ok: #15803d;
+  --color-ok-soft: #f0fdf4;
+  --color-warn: #b45309;
+  --color-warn-soft: #fffbeb;
+  --color-danger: #b91c1c;
+  --color-danger-soft: #fef2f2;
+  --color-neutral: #475569;
+  --color-neutral-soft: #f1f5f9;
+  --color-input: #64748b;
+
+  /* Data colours (IBM Carbon data-vis), kept apart from status and action colours. */
+  --color-talent: #005d5d;
+  --color-office: #b28600;
 }
 
 :root {
   color-scheme: light;
+  /* Motion tokens, IBM Carbon "productive". */
+  --motion-press: 70ms;
+  --motion-pop: 110ms;
+  --motion-expand: 150ms;
+  --motion-rank: 240ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0.38, 0.9);
+  --ease-entrance: cubic-bezier(0, 0, 0.38, 0.9);
+  --ease-exit: cubic-bezier(0.2, 0, 1, 0.9);
 }
 
 body {
@@ -22,12 +48,62 @@ body {
   font-feature-settings: "cv11", "ss01";
 }
 
+/* Every figure: equal-width digits so columns line up and values don't jump when they change. */
 .tabular {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
 }
 
 input[type="range"] {
-  accent-color: #4f46e5;
+  accent-color: var(--color-brand-900);
+}
+
+/* Incentives subtract: a hatch with an outline, never a fill that could read as "good". */
+.hatch {
+  background: repeating-linear-gradient(135deg, var(--color-neutral) 0 1.5px, transparent 1.5px 5px);
+  box-shadow: inset 0 0 0 1px var(--color-neutral);
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(16px);
+    opacity: 0;
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.anim-drawer {
+  animation: sheet-in var(--motion-rank) var(--ease-entrance);
+}
+@media (min-width: 768px) {
+  .anim-drawer {
+    animation-name: drawer-in;
+  }
+}
+.anim-fade {
+  animation: fade-in var(--motion-pop) var(--ease-entrance);
+}
+
+@keyframes moved {
+  from {
+    background-color: var(--color-brand-50);
+  }
+}
+.anim-moved {
+  animation: moved 1.6s var(--ease-standard);
 }
 
 @media (prefers-reduced-motion: reduce) {

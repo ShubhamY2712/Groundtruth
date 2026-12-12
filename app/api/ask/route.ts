@@ -41,6 +41,7 @@ function sanitizePlan(raw: unknown): Plan {
     rentDiscount: clamp(p.rentDiscount, 0, 60, DEFAULT_PLAN.rentDiscount),
     includeTier2: p.includeTier2 !== false,
     rank: "y3",
+    horizon: p.horizon === "y1" ? "y1" : "y3",
   };
 }
 
