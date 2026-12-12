@@ -160,7 +160,7 @@ function maharashtra(c: Ctx): IncentiveItem[] {
       y1: rentY1,
       y3: rentY3,
     },
-    { status: "notmodeled", label: "Stamp duty waiver, electricity duty (100%, 10 years)" + (zone2 ? ", interest subsidy" : ""), note: "Real, but depends on your lease, power bills and loans. Operating guidelines not yet released.", src: ["S14"], y1: 0, y3: 0 },
+    { status: "notmodeled", label: "Stamp duty waiver, electricity duty (100%, 10 years)" + (zone2 ? ", interest subsidy" : ""), note: "Depends on your lease, power bills and loans. Operating guidelines not yet released.", src: ["S14"], y1: 0, y3: 0 },
   ];
 }
 
@@ -210,11 +210,11 @@ function incentiveItems(c: Ctx): IncentiveItem[] {
       return [{ status: "draft", label: "Telangana GCC policy", note: "Still being drafted (Sep 2026). Officials signal targeted support for new ecosystems such as AI, semiconductors and space, not broad subsidies.", src: ["S17"], y1: 0, y3: 0 }];
     case "NCR":
       return [
-        { status: "unverified", label: "Haryana GCC Policy 2025 (Gurugram)", note: "Rent discounts, tax benefits and single-window clearance are announced. Amounts are not in any public summary we could check.", src: ["S18", "S11"], y1: 0, y3: 0 },
+        { status: "unverified", label: "Haryana GCC Policy 2025 (Gurugram)", note: "Rent discounts, tax benefits and single-window clearance are announced. Amounts were not in the sources checked.", src: ["S18", "S11"], y1: 0, y3: 0 },
         { status: "unverified", label: "Uttar Pradesh GCC Policy 2024 (Noida)", note: "Reimburses rent, power, internet and local wages, with rates that vary by region. Noida rates not confirmed.", src: ["S12"], y1: 0, y3: 0 },
       ];
     case "MP":
-      return [{ status: "unverified", label: "Madhya Pradesh GCC Policy 2025", note: "Capital subsidy up to 40%, payroll assistance and skilling support. Payroll amounts are not published in sources checked.", src: ["S12"], y1: 0, y3: 0 }];
+      return [{ status: "unverified", label: "Madhya Pradesh GCC Policy 2025", note: "Capital subsidy up to 40%, payroll assistance and skilling support. Payroll amounts were not in the sources checked.", src: ["S12"], y1: 0, y3: 0 }];
   }
 }
 

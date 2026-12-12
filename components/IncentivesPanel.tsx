@@ -24,12 +24,14 @@ function nextUnlock(r: CityResult, plan: Plan): number | null {
   return at.length ? Math.min(...at) : null;
 }
 
+const LEGEND: Record<PolicyStatus, string> = { notified: "Notified", partial: "Partial", thin: "Terms unverified", draft: "Draft" };
+
 export default function IncentivesPanel({ plan, update }: { plan: Plan; update: (p: Partial<Plan>) => void }) {
   const rows = useMemo(() => calcAll({ ...plan, includeTier2: true, rank: "y3" }).sort((a, b) => b.incentives.y1 - a.incentives.y1), [plan]);
   return (
     <div>
-      <PanelHeader eyebrow="State GCC policies · as published" title="States want GCCs. Most incentives have a catch.">
-        Ten states target about 1,380 new GCCs and 1.18 million jobs by 2029–31 <SourceChips ids={["S11"]} />, while the market adds roughly 55–100 a year <SourceChips ids={["S9"]} />. The terms sit in policy PDFs, thresholds differ, and several headline incentives skip the metros where most GCCs go.
+      <PanelHeader eyebrow="State GCC policies · as published" title="State incentives and their conditions">
+        Ten states target about 1,380 new GCCs and 1.18 million jobs by 2029–31 <SourceChips ids={["S11"]} />, while the market adds roughly 55–100 a year <SourceChips ids={["S9"]} />. Thresholds differ by state, and several headline incentives exclude the metros where most GCCs go.
       </PanelHeader>
 
       <Card className="mb-6 overflow-hidden">
@@ -46,7 +48,7 @@ export default function IncentivesPanel({ plan, update }: { plan: Plan; update: 
                 <th scope="col" className="px-5 py-2.5 font-medium">City</th>
                 <th scope="col" className="px-3 py-2.5 font-medium">Best status</th>
                 <th scope="col" className="px-3 py-2.5 font-medium">Main reason</th>
-                <th scope="col" className="px-3 py-2.5 font-medium">Unlocks at</th>
+                <th scope="col" className="px-3 py-2.5 font-medium">Qualifies from</th>
                 <th scope="col" className="px-5 py-2.5 text-right font-medium">Year one</th>
               </tr>
             </thead>
@@ -68,7 +70,7 @@ export default function IncentivesPanel({ plan, update }: { plan: Plan; update: 
                     </th>
                     <td className="px-3 py-3">{best && <StatusPill status={best.status} needs={best.status === "ineligible" && at ? at - plan.n : null} />}</td>
                     <td className="max-w-md px-3 py-3 text-slate-700">{reason}</td>
-                    <td className="px-3 py-3 whitespace-nowrap text-slate-800 tabular">{counted.length ? "Counted now" : at ? `${at} people` : "—"}</td>
+                    <td className="px-3 py-3 whitespace-nowrap text-slate-800 tabular">{counted.length ? "Counted now" : at ? `${at} people` : "Not available"}</td>
                     <td className="px-5 py-3 text-right font-medium text-slate-900 tabular">{money(r.incentives.y1)}</td>
                   </tr>
                 );
@@ -81,7 +83,7 @@ export default function IncentivesPanel({ plan, update }: { plan: Plan; update: 
       <div className="mb-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-600">
         {(Object.keys(STATUS_TEXT) as PolicyStatus[]).map((k) => (
           <span key={k} className="flex items-center gap-2">
-            <span className={`rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${POLICY_STYLE[k]}`}>{k === "thin" ? "terms unverified" : k}</span>
+            <span className={`rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${POLICY_STYLE[k]}`}>{LEGEND[k]}</span>
             {STATUS_TEXT[k]}
           </span>
         ))}
@@ -112,7 +114,7 @@ export default function IncentivesPanel({ plan, update }: { plan: Plan; update: 
               ))}
             </ul>
             <p className="mt-auto rounded-lg bg-slate-50 p-3 text-[13px] leading-relaxed text-slate-700">
-              <b className="font-semibold text-slate-900">Catch: </b>
+              <b className="font-semibold text-slate-900">Conditions: </b>
               {s.catch} <SourceChips ids={s.src} />
             </p>
           </Card>

@@ -186,7 +186,7 @@ function badgeFor(status: IncentiveStatus, needs?: number | null): Badge {
     case "applied":
       return { label: "Counted", tone: "bg-ok-soft text-ok ring-1 ring-inset ring-ok/30", shape: SHAPES.counted };
     case "estimate":
-      return { label: "Counted, estimate", tone: "border border-dashed border-ok/60 bg-ok-soft text-ok", shape: SHAPES.estimate };
+      return { label: "Counted as estimate", tone: "border border-dashed border-ok/60 bg-ok-soft text-ok", shape: SHAPES.estimate };
     case "ineligible":
       return needs
         ? { label: `Not yet: needs ${needs} more`, tone: "bg-warn-soft text-warn ring-1 ring-inset ring-warn/30", shape: SHAPES.notYet }

@@ -19,8 +19,8 @@ export default function SourcesPanel({ flash }: { flash: SourceId | null }) {
   const shown = sourceList.filter(([id, s]) => (!onlyVendor || s.vendor) && (!q || id.toLowerCase() === q || s.title.toLowerCase().includes(q)));
   return (
     <div>
-      <PanelHeader eyebrow="The information asymmetry, measured" title="Even the basics change depending on who you ask">
-        Groundtruth never picks a winner silently. It shows every published value with its date and definition, and the spread between them. Where the planner needs one value, the navy dot marks its default and the reason is stated.
+      <PanelHeader eyebrow="Source conflicts" title="Where published sources disagree">
+        Each published value is shown with its date and definition. Where the planner needs one value, the navy dot marks the default and the reason is given.
       </PanelHeader>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -72,7 +72,7 @@ export default function SourcesPanel({ flash }: { flash: SourceId | null }) {
       </div>
 
       <h3 className="mt-10 text-lg font-semibold tracking-tight text-slate-900">Source register</h3>
-      <p className="mt-1 mb-4 text-[13px] text-slate-600">Every chip in Groundtruth links here. Sources with a commercial interest in the answer are marked.</p>
+      <p className="mt-1 mb-4 text-[13px] text-slate-600">Sources with a commercial interest in the answer are marked.</p>
       <div className="mb-3 flex flex-wrap items-center gap-3">
         <input
           type="search"
@@ -91,7 +91,7 @@ export default function SourcesPanel({ flash }: { flash: SourceId | null }) {
         </span>
       </div>
       <Card className="p-2">
-        {shown.length === 0 && <p className="px-3 py-6 text-center text-sm text-slate-600">No source matches that search. Try a publisher name, such as Deloitte, or an ID like S7.</p>}
+        {shown.length === 0 && <p className="px-3 py-6 text-center text-sm text-slate-600">No matching source.</p>}
         <ul className="grid gap-x-8 md:grid-cols-2">
           {shown.map(([id, s]) => (
             <li key={id} id={`src-${id}`} className={`grid grid-cols-[44px_minmax(0,1fr)] gap-2 rounded-md border-b border-slate-100 px-3 py-2.5 text-[13px] transition-colors ${flash === id ? "bg-warn-soft" : ""}`}>

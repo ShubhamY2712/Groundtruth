@@ -191,7 +191,7 @@ export default function App() {
         onClose={() => setAskOpen(false)}
         title={
           <>
-            <p className="text-xs font-semibold text-brand-700">Answers from the sourced dataset</p>
+            <p className="text-xs font-semibold text-brand-700">Sourced answers</p>
             <h2 className="mt-0.5 text-xl font-semibold tracking-tight text-slate-900">Ask Groundtruth</h2>
           </>
         }
@@ -204,7 +204,7 @@ export default function App() {
           <p>
             Groundtruth is a project by {SITE.author}, compiled from public sources in October 2026. Pay medians and GCC counts come from Flexiple&apos;s public GCC pages. Map boundary: Survey of India outline via the DataMeet community (CC BY 4.0).
           </p>
-          <p>About: Groundtruth began as a take-home for Flexiple&apos;s AI Product internship and is now developed as an independent project.</p>
+          <p>Groundtruth began as a take-home for Flexiple&apos;s AI Product internship and is now an independent project.</p>
           <p>Incentive amounts are indicative, not legal or tax advice. Confirm eligibility with counsel before relying on them.</p>
         </div>
       </footer>

@@ -24,7 +24,7 @@ export default function RoadmapPanel({ plan, update }: { plan: Plan; update: (p:
   return (
     <div>
       <PanelHeader eyebrow="Setup roadmap" title={`From decision to an operational ${plan.n}‑person centre in ${rm.readinessLabel}`}>
-        A week-by-week plan built from published setup timelines, adjusted for your team size and the setup model the planner recommends. Change the headcount to see the plan stretch.
+        Built from published setup timelines, adjusted for team size and the recommended setup model.
       </PanelHeader>
 
       <div className="grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
@@ -171,7 +171,7 @@ function BreakEven({ n }: { n: number }) {
         <div className="max-w-2xl">
           <h3 className="text-[15px] font-semibold text-slate-900">When does your own entity pay off?</h3>
           <p className="mt-1 text-[13px] leading-relaxed text-slate-600">
-            In US dollars, as the vendors quote their fees. Each line is a vendor&apos;s per-person fee. Each dashed level is the monthly entity running cost that vendor&apos;s own stated break-even implies (fee × break-even headcount). Where they cross is the break-even.
+            US dollars, as vendors quote them. Solid lines are each vendor&apos;s per-person fee. Dashed lines are the monthly entity cost implied by that vendor&apos;s stated break-even (fee × break-even headcount). The crossing point is the break-even.
           </p>
         </div>
         <div className="rounded-lg bg-slate-50 px-3.5 py-2.5 text-[13px]">

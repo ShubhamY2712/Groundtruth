@@ -200,7 +200,7 @@ export function answerQuestion(question: string, basePlan: Plan): Answer {
             const pol = STATES.find((s) => s.name === st);
             const key = STATE_TO_KEY[st];
             const inPlan = all.filter((r) => key && r.city.stateKey === key);
-            const head = pol ? `${pol.name} (${pol.statusLabel}): ${pol.items.slice(0, 2).join("; ")}. Catch: ${pol.catch}` : `${st}: no policy in the dataset.`;
+            const head = pol ? `${pol.name} (${pol.statusLabel}): ${pol.items.slice(0, 2).join("; ")}. Conditions: ${pol.catch}` : `${st}: no policy in the dataset.`;
             const yours = inPlan.length ? ` For your ${n} engineers: ${inPlan.map((r) => `${r.city.name} ${r.incentives.y1 > 0 ? money(r.incentives.y1) + " in year one" : "nothing material"}`).join(", ")}.` : "";
             return head + yours;
           })

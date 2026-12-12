@@ -29,8 +29,8 @@ export default function ProvidersPanel() {
 
   return (
     <div>
-      <PanelHeader eyebrow="Track records, graded by evidence" title="Who has actually delivered, and how do we know?">
-        Every provider claims GCC experience. Groundtruth grades each claim by the strength of its evidence, so a named client deal outranks a marketing number. Nobody has grade A evidence yet, because no one collects it. That is the gap this product fills.
+      <PanelHeader eyebrow="Track records, graded by evidence" title="Provider track records and the evidence behind them">
+        Each claim is graded by its evidence, so a named client deal outranks a marketing figure. No provider has grade A evidence yet.
       </PanelHeader>
 
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">

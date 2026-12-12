@@ -48,7 +48,7 @@ export default function AskPanel({ plan }: { plan: Plan }) {
   return (
     <div className="flex flex-col gap-4 px-5 py-5">
       <p className="text-[13px] leading-relaxed text-slate-600">
-        Answers are worked out from your plan ({plan.n} engineers, or the team size you name) and show the sourced facts behind them. If the data isn&apos;t there, it says so instead of guessing.
+        Answers use your plan ({plan.n} engineers, or the team size you name) and show the sourced facts behind them. Where there is no data, the answer says so.
         {ai.enabled && ` AI wording is on (${ai.model}) and uses only the same facts.`}
       </p>
 
@@ -80,8 +80,6 @@ export default function AskPanel({ plan }: { plan: Plan }) {
           </button>
         ))}
       </div>
-
-      {turns.length === 0 && <p className="rounded-lg border border-dashed border-slate-300 p-5 text-center text-sm text-slate-600">Pick a suggested question or type your own.</p>}
 
       <div className="flex flex-col gap-4" aria-live="polite">
         {turns.map((t) => (

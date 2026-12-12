@@ -2,7 +2,7 @@
 
 Plan a first Global Capability Centre (GCC) in India on numbers you can trace.
 
-Groundtruth ranks Indian cities by the fully-loaded cost of your team. It counts only the state incentives you actually qualify for and lays out a week-by-week setup roadmap. Where public sources disagree, it shows every value, and every number links to the public source it came from.
+Groundtruth ranks Indian cities by the fully-loaded cost of your team. It counts only the state incentives you qualify for and lays out a week-by-week setup roadmap. Where public sources disagree, it shows every value, and every number links to the public source it came from.
 
 **[Live demo](https://groundtruth-bay.vercel.app)** · **[Pitch deck (PDF)](docs/Groundtruth-deck.pdf)** · By Shubham Yawalkar, October 2026
 
@@ -14,7 +14,7 @@ India has more than 2,000 GCCs, but even the basics depend on who you ask:
 
 - GCC counts range from 536 to 2,117.
 - Office rents for the same city and quarter differ by up to 37%.
-- Most headline state incentives exclude the metros where GCCs actually go.
+- Most headline state incentives exclude the metros where most GCCs go.
 
 First-time, mid-market companies make a decision that locks in cost for years. Most do it on referrals, without an India team or a Big 4 budget. Groundtruth is a planner built for that buyer.
 
